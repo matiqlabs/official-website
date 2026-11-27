@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Matiq Labs Logo Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0c0c0d; --ink-2: #151517; --line: rgba(243, 239, 231, .1);
+    --bone: #f3efe7; --mute: rgba(243, 239, 231, .55); --signal: #ff5a1f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--bone); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(1240px, 100% - 32px); margin: 0 auto; padding: 72px 0 120px; }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .kicker b { color: var(--signal); font-weight: 500; }
+  h1 { font-stretch: 112%; font-weight: 560; font-size: clamp(2.4rem, 5vw, 4.2rem); letter-spacing: -.045em; line-height: .95; margin: 18px 0 14px; }
+  .intro { color: var(--mute); max-width: 46rem; font-size: 17px; line-height: 1.6; margin: 0 0 40px; }
+
+  .lockup { display: inline-flex; align-items: center; gap: .42em; color: var(--bone); }
+  .lockup svg { width: 1.15em; height: 1.15em; flex: none; }
+  .word { font-stretch: 118%; font-weight: 640; letter-spacing: -.035em; line-height: 1; }
+  .word span { font-weight: 380; color: var(--mute); letter-spacing: -.02em; }
+  .on-light .word span { color: rgba(12, 12, 13, .5); }
+  .on-light .lockup { color: var(--ink); }
+
+  /* quick compare strip */
+  .compare { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 48px; }
+  .compare a { display: grid; justify-items: center; gap: 14px; padding: 26px 10px 20px; border-right: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .2s; }
+  .compare a:last-child { border-right: 0; }
+  .compare a:hover { background: #18181b; }
+  .compare svg { width: 44px; height: 44px; }
+  .compare span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+
+  .option { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-bottom: 28px; background: var(--ink-2); scroll-margin-top: 24px; }
+  .option-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; flex-wrap: wrap; padding: 24px 28px; border-bottom: 1px solid var(--line); }
+  .option-head h2 { margin: 6px 0 0; font-stretch: 110%; font-weight: 560; font-size: 28px; letter-spacing: -.03em; }
+  .option-head p { margin: 0; color: var(--mute); max-width: 38rem; line-height: 1.55; font-size: 15.5px; }
+  .option-head p b { color: var(--bone); font-weight: 560; }
+  .grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; }
+  .cell { padding: 40px 28px; border-right: 1px solid var(--line); display: grid; place-items: center; gap: 18px; min-height: 230px; position: relative; }
+  .cell:last-child { border-right: 0; }
+  .cell .tag { position: absolute; top: 14px; left: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .cell.hero-cell { background: radial-gradient(80% 90% at 70% 100%, rgba(255, 140, 70, .16), transparent 70%), #101012; }
+  .cell.hero-cell .lockup { font-size: 46px; }
+  .on-light { background: var(--bone); }
+  .on-light .tag { color: rgba(12, 12, 13, .5); }
+  .on-light .lockup { font-size: 30px; }
+  .icons { display: flex; align-items: flex-end; gap: 22px; }
+  .app { width: 84px; height: 84px; border-radius: 20px; background: var(--signal); display: grid; place-items: center; box-shadow: 0 20px 40px -20px rgba(255, 90, 31, .7); }
+  .app svg { width: 46px; height: 46px; }
+  .app.dark { background: #1d1d20; box-shadow: none; border: 1px solid var(--line); }
+  .fav { display: grid; gap: 8px; justify-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--mute); }
+  .fav i { display: grid; place-items: center; background: #2a2a2e; border-radius: 4px; }
+  .fav i.s32 { width: 32px; height: 32px; } .fav i.s32 svg { width: 22px; height: 22px; }
+  .fav i.s16 { width: 16px; height: 16px; border-radius: 3px; } .fav i.s16 svg { width: 12px; height: 12px; }
+
+  .nav-demo { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-top: 1px solid var(--line); background: #0f0f10; }
+  .nav-demo .lockup { font-size: 21px; }
+  .nav-demo nav { display: flex; gap: 26px; font-size: 14px; color: var(--mute); align-items: center; }
+  .nav-demo nav b { background: var(--bone); color: var(--ink); padding: 9px 14px; border-radius: 9px; font-weight: 560; font-size: 13.5px; }
+  footer { margin-top: 48px; color: var(--mute); font-size: 14px; line-height: 1.6; }
+  footer strong { color: var(--bone); }
+  @media (max-width: 820px) {
+    .compare { grid-template-columns: repeat(3, 1fr); }
+    .compare a:nth-child(3) { border-right: 0; }
+    .compare a:nth-child(-n+3) { border-bottom: 1px solid var(--line); }
+    .grid { grid-template-columns: 1fr; }
+    .cell { border-right: 0; border-bottom: 1px solid var(--line); }
+    .cell.hero-cell .lockup { font-size: 34px; }
+    .nav-demo nav span { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="kicker">Matiq Labs / identity / <b>freight hardware</b></span>
+  <h1>Marks made from the steel that moves freight.</h1>
+  <p class="intro">Each mark is drawn from a real piece of container hardware, the kind of thing a freight professional sees every day. They all share one geometry: a 32-unit grid, 6-unit corner radius, and the chamfer from the corner casting. The wordmark stays locked as <strong>matiqlabs</strong>. Option A is the current mark, for comparison.</p>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- A: corner casting (current) -->
+      <symbol id="m-a" viewBox="0 0 32 32">
+        <path fill-rule="evenodd" fill="currentColor" d="M6 0H25L32 7V26A6 6 0 0 1 26 32H6A6 6 0 0 1 0 26V6A6 6 0 0 1 6 0ZM10.5 9A3.5 3.5 0 0 0 10.5 16H21.5A3.5 3.5 0 0 0 21.5 9Z" />
+      </symbol>
+
+      <!-- B: twistlock, the casting with its lock turned to "engaged" -->
+      <mask id="mask-b" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <rect width="32" height="32" fill="#fff" />
+        <rect x="7" y="12.5" width="18" height="7" rx="3.5" fill="#000" transform="rotate(-38 16 16)" />
+      </mask>
+      <symbol id="m-b" viewBox="0 0 32 32">
+        <path mask="url(#mask-b)" fill="currentColor" d="M6 0H25L32 7V26A6 6 0 0 1 26 32H6A6 6 0 0 1 0 26V6A6 6 0 0 1 6 0Z" />
+      </symbol>
+
+      <!-- C: corrugated wall, the ribs of a container side that form an m -->
+      <mask id="mask-c" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <rect width="32" height="32" fill="#fff" />
+        <rect x="7.6" y="11" width="5" height="30" rx="2.5" fill="#000" />
+        <rect x="19.4" y="11" width="5" height="30" rx="2.5" fill="#000" />
+      </mask>
+      <symbol id="m-c" viewBox="0 0 32 32">
+        <path mask="url(#mask-c)" fill="currentColor" d="M6 0H25L32 7V29.5A2.5 2.5 0 0 1 29.5 32H2.5A2.5 2.5 0 0 1 0 29.5V6A6 6 0 0 1 6 0Z" />
+      </symbol>
+
+      <!-- D: interlock, two containers held together by one twistlock -->
+      <mask id="mask-d" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <rect width="32" height="32" fill="#fff" />
+        <rect x="9" y="11" width="14" height="10" rx="3" fill="#000" />
+      </mask>
+      <symbol id="m-d" viewBox="0 0 32 32">
+        <g mask="url(#mask-d)" fill="currentColor">
+          <path d="M5 0H25L32 7V13H0V5A5 5 0 0 1 5 0Z" />
+          <path d="M0 19H32V27A5 5 0 0 1 27 32H5A5 5 0 0 1 0 27Z" />
+        </g>
+        <rect x="11" y="13" width="10" height="6" rx="1.6" style="fill: var(--hi, #ff5a1f)" />
+      </symbol>
+
+      <!-- E: corner block, the casting in three dimensions -->
+      <mask id="mask-e" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+        <rect width="32" height="32" fill="#fff" />
+        <ellipse cx="16" cy="9.3" rx="5.6" ry="2.3" fill="#000" />
+        <ellipse cx="0" cy="0" rx="3.4" ry="1.7" fill="#000" transform="translate(23.2 20.6) rotate(-60)" />
+      </mask>
+      <symbol id="m-e" viewBox="0 0 32 32">
+        <g mask="url(#mask-e)" fill="currentColor">
+          <path d="M16 1.5L29.5 9.3L16 17.1L2.5 9.3Z" />
+          <path d="M2.5 9.3L16 17.1V31L2.5 23.2Z" opacity=".72" />
+          <path d="M16 17.1L29.5 9.3V23.2L16 31Z" opacity=".46" />
+        </g>
+      </symbol>
+
+      <!-- F: stack, one container being set down on another -->
+      <symbol id="m-f" viewBox="0 0 32 32">
+        <path fill="currentColor" d="M0 21A3 3 0 0 1 3 18H24A3 3 0 0 1 27 21V29A3 3 0 0 1 24 32H3A3 3 0 0 1 0 29Z" />
+        <path style="fill: var(--hi, #ff5a1f)" d="M8 3A3 3 0 0 1 11 0H27L32 5V11A3 3 0 0 1 29 14H11A3 3 0 0 1 8 11Z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="compare" id="compare"></div>
+
+  <template id="opt">
+    <section class="option">
+      <div class="option-head">
+        <div><span class="kicker"></span><h2></h2></div>
+        <p></p>
+      </div>
+      <div class="grid">
+        <div class="cell hero-cell"><span class="tag">Hero / dark</span><span class="lockup"><svg class="mk"><use /></svg><span class="word">matiq<span>labs</span></span></span></div>
+        <div class="cell on-light"><span class="tag">On bone</span><span class="lockup"><svg class="mk"><use /></svg><span class="word">matiq<span>labs</span></span></span></div>
+        <div class="cell"><span class="tag">App icon / favicon</span>
+          <div class="icons">
+            <span class="app"><svg><use /></svg></span>
+            <span class="app dark"><svg><use /></svg></span>
+            <span class="fav"><i class="s32"><svg><use /></svg></i>32</span>
+            <span class="fav"><i class="s16"><svg><use /></svg></i>16</span>
+          </div>
+        </div>
+      </div>
+      <div class="nav-demo">
+        <span class="lockup"><svg class="mk"><use /></svg><span class="word">matiq<span>labs</span></span></span>
+        <nav><span>QuoteMatiq</span><span>Company</span><span>Contact</span><b>Request a demo</b></nav>
+      </div>
+    </section>
+  </template>
+  <div id="options"></div>
+
+  <footer>Reply in chat with a letter (<strong>A–F</strong>), or a mix such as “D, but all orange”. The chosen mark then goes into the nav, footer, favicon and OG image, together with the tagline.</footer>
+</div>
+
+<script>
+  // solid: one-colour orange mark. duo: bone/ink body with an orange highlight.
+  const OPTIONS = [
+    { id: 'm-a', k: 'A · current', name: 'Corner casting', mode: 'solid',
+      body: 'The steel fitting at every corner of every container, the point where it gets <b>lifted, locked and lashed</b>. The slot doubles as a visor: freight, seen.' },
+    { id: 'm-b', k: 'B', name: 'Twistlock', mode: 'solid',
+      body: 'The same casting with its twistlock <b>turned to engaged</b>. The angled slot adds motion and a sense of “locked in”, so the mark feels active, not static. It’s the closest evolution of A.' },
+    { id: 'm-c', k: 'C', name: 'Corrugated wall', mode: 'solid',
+      body: 'The ribbed steel side of a container, cut so the <b>ribs form an m</b>. It’s the only option that spells the name, and it reads as a container wall to anyone in freight. Bold and very clear at 16px.' },
+    { id: 'm-d', k: 'D', name: 'Interlock', mode: 'duo',
+      body: 'Two containers held together by <b>one orange twistlock</b>, the small part that keeps the whole stack secure. That’s the story of an intelligence layer: the piece that connects everything else.' },
+    { id: 'm-e', k: 'E', name: 'Corner block', mode: 'solid',
+      body: 'The corner casting drawn as a <b>3D block</b>, with apertures on its top and side faces. It has the most depth and the most “engineered” feel, and it’s a strong standalone icon.' },
+    { id: 'm-f', k: 'F', name: 'Stack', mode: 'duo',
+      body: 'One container <b>being set down</b> onto another, slightly offset and mid-move, with the casting’s chamfer on the orange box. Simple, iconic, and full of motion.' },
+  ];
+  const compare = document.getElementById('compare');
+  const tpl = document.getElementById('opt');
+  const host = document.getElementById('options');
+  const paint = (svg, body, hi) => { svg.style.color = body; svg.style.setProperty('--hi', hi); };
+
+  for (const o of OPTIONS) {
+    const a = document.createElement('a');
+    a.href = '#' + o.id;
+    a.innerHTML = `<svg><use href="#${o.id}"/></svg><span>${o.k.split(' ')[0]} · ${o.name}</span>`;
+    paint(a.querySelector('svg'), o.mode === 'solid' ? '#ff5a1f' : '#f3efe7', '#ff5a1f');
+    compare.appendChild(a);
+
+    const n = tpl.content.cloneNode(true);
+    n.querySelector('.option').id = o.id;
+    n.querySelector('.kicker').textContent = 'Option ' + o.k;
+    n.querySelector('h2').textContent = o.name;
+    n.querySelector('.option-head p').innerHTML = o.body;
+    n.querySelectorAll('use').forEach(u => u.setAttribute('href', '#' + o.id));
+    n.querySelectorAll('.lockup .mk').forEach(s => {
+      const light = !!s.closest('.on-light');
+      if (o.mode === 'solid') paint(s, '#ff5a1f', '#ff5a1f');
+      else paint(s, light ? '#0c0c0d' : '#f3efe7', '#ff5a1f');
+    });
+    n.querySelectorAll('.app:not(.dark) svg').forEach(s => paint(s, '#0c0c0d', o.mode === 'solid' ? '#0c0c0d' : '#f3efe7'));
+    n.querySelectorAll('.app.dark svg, .fav svg').forEach(s => paint(s, o.mode === 'solid' ? '#ff5a1f' : '#f3efe7', '#ff5a1f'));
+    host.appendChild(n);
+  }
+</script>
+</body>
+</html>

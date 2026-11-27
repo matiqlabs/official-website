@@ -1,26 +1,3 @@
-import type { Metadata } from "next";
-import { CargoMatiqPage } from "@/components/CargoMatiqPage";
-import siteCopy from "@/lib/site-copy.json";
-
-export const metadata: Metadata = {
-  title: siteCopy.meta.cargoTitle,
-  description: siteCopy.meta.cargoDescription,
-  alternates: { canonical: "/cargomatiq" },
-  openGraph: {
-    type: "website",
-    title: siteCopy.meta.cargoTitle,
-    description: siteCopy.meta.cargoDescription,
-    url: "/cargomatiq",
-    images: ["/cargomatiq-showcase.png"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteCopy.meta.cargoTitle,
-    description: siteCopy.meta.cargoDescription,
-    images: ["/cargomatiq-showcase.png"],
-  },
-};
-
-export default function Page() {
-  return <CargoMatiqPage />;
-}
+import Link from 'next/link';
+export const metadata = { title: 'Archived product — Matiq Labs', alternates: { canonical: '/cargomatiq' }, robots: { index: false, follow: false } };
+export default function Archive() { return <section className="container page-hero"><span className="eyebrow">ARCHIVED PRODUCT</span><h1>CargoMatiq is paused.</h1><p>This product is no longer part of our active portfolio.</p><Link className="text-link" href="/contact">Contact Matiq Labs</Link></section>; }

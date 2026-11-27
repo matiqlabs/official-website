@@ -1,5 +1,4 @@
-import { permanentRedirect } from "next/navigation";
-
-export default function Page() {
-  permanentRedirect("/#about");
-}
+import Link from 'next/link';
+import { content as c, pageMetadata } from '@/lib/marketing';
+export const metadata = pageMetadata('/about');
+export default function About() { return <><section className="container page-hero"><span className="eyebrow">ABOUT MATIQ LABS</span><h1>{c.H02.h1}</h1><p className="lead">{c.company.intro}</p><div className="company-facts"><span>Chennai, India</span><span>Founded May 2026</span><span>Vertical AI · B2B software</span></div></section><section className="section container editorial"><h2>Why we started</h2><div>{c.company.story.map(p => <p key={p}>{p}</p>)}</div></section><section className="section company-section"><div className="container editorial"><h2>What we’re building</h2><div><p className="lead">{c.company.building}</p><Link className="text-link" href="/quotematiq">Explore QuoteMatiq</Link></div></div></section><section className="section container editorial"><div><span className="eyebrow">THE PEOPLE BEHIND THE PRODUCT</span><h2>Meet the founders</h2></div><div className="founder-placeholder"><span className="data-label">FOUNDER PROFILE PLACEHOLDER</span><h3>A note from our founders, coming soon.</h3><p>Founder names, biographies and optional portraits will appear here once approved.</p></div></section><section className="section container editorial"><h2>Our direction</h2><div><p className="lead">{c.company.direction}</p><Link className="button" href="/contact">Contact us</Link></div></section></>; }

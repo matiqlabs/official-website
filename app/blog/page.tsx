@@ -1,33 +1,4 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import type { Metadata } from "next";
-import { BlogPageClient } from "@/components/BlogPageClient";
-import { blogPosts, toBlogArticle } from "@/lib/blog-posts";
-
-export const metadata: Metadata = {
-  title: "Blog - Matiq Labs",
-  description:
-    "Ideas on AI automation, operations, workflows, and building faster businesses with intelligent systems.",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    type: "website",
-    title: "Blog - Matiq Labs",
-    description:
-      "Ideas on AI automation, operations, workflows, and building faster businesses with intelligent systems.",
-    url: "/blog",
-  },
-};
-
-function publicImageExists(src?: string) {
-  if (!src) return false;
-  return existsSync(join(process.cwd(), "public", src.replace(/^\//, "")));
-}
-
-export default function Page() {
-  const preparedArticles = blogPosts.map((post) => {
-    const article = toBlogArticle(post);
-    return { ...article, hasImage: publicImageExists(article.image) };
-  });
-
-  return <BlogPageClient articles={preparedArticles} />;
-}
+import Link from 'next/link';
+import { blogPosts } from '@/lib/blog-posts';
+export const metadata = { title: 'Article archive — Matiq Labs', alternates: { canonical: '/blog' }, robots: { index: false, follow: false } };
+export default function Blog() { return <section className="container page-hero"><span className="eyebrow">ARTICLE ARCHIVE</span><h1>Earlier perspectives.</h1><p className="lead">These articles reflect earlier work at Matiq Labs.</p><div className="archive-list">{blogPosts.map(post => <article key={post.slug}><h2><Link className="text-link" href={'/blog/' + post.slug}>{post.title}</Link></h2><p>{post.excerpt}</p></article>)}</div></section>; }

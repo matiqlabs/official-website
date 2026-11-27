@@ -1,16 +1,3 @@
-import type { MetadataRoute } from "next";
-import siteCopy from "@/lib/site-copy.json";
-
-const baseUrl = siteCopy.meta.baseUrl.replace(/\/$/, "");
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: "/api/",
-    },
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
-  };
-}
+import type { MetadataRoute } from 'next';
+import { site } from '@/lib/marketing';
+export default function robots(): MetadataRoute.Robots { return { rules: { userAgent: '*', ...(process.env.MARKETING_LAUNCH_READY === 'true' ? { allow: '/', disallow: '/api/' } : { disallow: '/' }) }, sitemap: site.url + '/sitemap.xml', host: site.url }; }

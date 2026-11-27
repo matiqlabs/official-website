@@ -1,0 +1,3 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Website terms — Matiq Labs', alternates: { canonical: '/terms' }, robots: { index: false, follow: false } };
+export default function Terms() { return <section className="container page-hero legal"><span className="eyebrow">WEBSITE TERMS / PREVIEW</span><h1>Website terms.</h1><p className="lead">Website terms are awaiting owner review.</p><p>This space is reserved for approved terms for the Matiq Labs marketing website. QuoteMatiq subscription agreements and customer data terms are separate.</p><p>For questions, contact <a href="mailto:info@matiqlabs.com">info@matiqlabs.com</a>.</p></section>; }

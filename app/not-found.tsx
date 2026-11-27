@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound() { return <section className="container page-hero"><span className="eyebrow">PAGE NOT FOUND</span><h1>This route ends here.</h1><p className="lead">The page may have moved. Explore QuoteMatiq or head back to Matiq Labs.</p><div className="actions"><Link className="button" href="/">Back to home</Link><Link className="text-link" href="/quotematiq">Explore QuoteMatiq</Link></div></section>; }
