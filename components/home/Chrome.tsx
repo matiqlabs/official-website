@@ -75,7 +75,7 @@ export function Hero() {
         </h1>
         <div className="hr-foot">
           <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.05, duration: 0.8, ease }}>
-            We build agentic AI software for the businesses behind global trade, bringing intelligence to how freight is priced, quoted and moved.
+            We build agentic AI for the businesses behind global trade, bringing intelligence to how freight is priced, quoted and moved.
           </motion.p>
           <motion.div className="hr-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.8, ease }}>
             <Link href="/demo" className="hr-btn">Request a demo<span aria-hidden="true">→</span></Link>
