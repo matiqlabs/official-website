@@ -1,131 +1,132 @@
 'use client';
 
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { FileText, Mail, MessageSquare, Sheet, Paperclip } from 'lucide-react';
-import { useRef } from 'react';
-import { useIsMobile } from './useIsMobile';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { Check, FileSpreadsheet, Mail, MessageSquare, Paperclip, Ship, ShieldCheck } from 'lucide-react';
+import { MatiqMark } from '@/components/Logo';
+import './SignalSection.css';
 
-type Kind = 'mail' | 'doc' | 'sheet' | 'chat' | 'note';
-type Frag = { text: string; kind: Kind; d: [number, number, number]; m: [number, number, number]; row?: number };
+const SOURCES = [
+  { id: 'enquiry', label: 'The enquiry', file: 'customer-enquiry.eml', icon: Mail, caption: 'The shipment, understood.', detail: 'A route, a container and a cargo description. Pulled out of the conversation and into the work.' },
+  { id: 'rates', label: 'The rate sheet', file: 'ocean-rates.xlsx', icon: FileSpreadsheet, caption: 'The right context, connected.', detail: 'Commercial terms stay attached to their source, so your team can see what a rate includes.' },
+  { id: 'operations', label: 'The follow-up', file: 'operations-thread', icon: MessageSquare, caption: 'The unknowns, made visible.', detail: 'Missing details become clear questions to resolve before anyone commits to a quote.' },
+] as const;
 
-// d / m = [left%, top%, rotation] for desktop / mobile scatter
-const FRAGS: Frag[] = [
-  { text: 'Fwd: RE: RE: quote needed asap', kind: 'mail', d: [3, 62, -5], m: [4, 10, -4], row: 0 },
-  { text: 'pickup from chicago area', kind: 'note', d: [27, 76, 4], m: [46, 18, 5], row: 1 },
-  { text: 'deliver to dallas, tx', kind: 'chat', d: [44, 50, -3], m: [8, 24, 3], row: 2 },
-  { text: '53ft dry van pls', kind: 'note', d: [60, 6, 6], m: [52, 32, -6], row: 3 },
-  { text: 'general cargo, palletised', kind: 'mail', d: [78, 80, -4], m: [2, 36, -2], row: 4 },
-  { text: 'pickup date ??', kind: 'chat', d: [86, 30, 8], m: [58, 8, 7], row: 5 },
-  { text: 'rates_Q4_final_v3.xlsx', kind: 'sheet', d: [10, 86, 3], m: [30, 38, 4], row: 6 },
-  { text: 'BOL_scan_0412.pdf', kind: 'doc', d: [50, 88, -7], m: [6, 15, -8], row: 7 },
-  { text: 'any update on this?', kind: 'chat', d: [66, 42, -2], m: [60, 24, 3] },
-  { text: 'fuel surcharge?', kind: 'note', d: [48, 24, 5], m: [24, 30, -5] },
-  { text: 'call me when free', kind: 'chat', d: [84, 64, -6], m: [70, 38, 6] },
-];
-
-const ROWS: [string, string, boolean?][] = [
-  ['Enquiry', 'Customer RFQ · FTL'],
-  ['Origin', 'Chicago, IL'],
-  ['Destination', 'Dallas, TX'],
-  ['Equipment', '53′ dry van'],
-  ['Commodity', 'General cargo'],
-  ['Pickup date', 'Needs confirmation', true],
-  ['Rate sources', 'Linked'],
-  ['Documents', '1 attached'],
-];
-
-// Accelerated (ScrollTimeline) opacity doesn't clamp outside the input range,
-// so always hand framer-motion a range that spans the full 0 → 1 progress.
-function useClamped(p: MotionValue<number>, input: number[], output: number[]) {
-  const i = [...input], o = [...output];
-  if (i[0] > 0) { i.unshift(0); o.unshift(output[0]); }
-  if (i[i.length - 1] < 1) { i.push(1); o.push(output[output.length - 1]); }
-  return useTransform(p, i, o);
-}
-
-const ICON = { mail: Mail, doc: FileText, sheet: Sheet, chat: MessageSquare, note: Paperclip };
-
-// card geometry in stage %
-const CARD = { d: { left: 56, top: 10, rowTop: 22, rowH: 9 }, m: { left: 4, top: 46, rowTop: 54, rowH: 5.7 } };
-
-function Fragment({ f, i, p, mobile }: { f: Frag; i: number; p: MotionValue<number>; mobile: boolean }) {
-  const [sx, sy, rot] = mobile ? f.m : f.d;
-  const g = mobile ? CARD.m : CARD.d;
-  const hasRow = f.row !== undefined;
-  const tx = hasRow ? g.left + 3 : sx + (sx > 50 ? 12 : -12);
-  const ty = hasRow ? g.rowTop + f.row! * g.rowH : sy + 4;
-  const start = 0.12 + i * 0.012;
-  const end = 0.46 + i * 0.012;
-  const left = useTransform(p, [0, start, end], [`${sx}%`, `${sx}%`, `${tx}%`]);
-  const top = useTransform(p, [0, start, end], [`${sy}%`, `${sy}%`, `${ty}%`]);
-  const rotate = useClamped(p, [start, end], [rot, 0]);
-  const opacity = useClamped(p, hasRow ? [end - 0.03, end + 0.02] : [start, end - 0.12], [1, 0]);
-  const scale = useClamped(p, [start, end], [1, hasRow ? 0.86 : 0.7]);
-  const Icon = ICON[f.kind];
-  return (
-    <motion.div className={`sg-frag k-${f.kind}`} style={{ left, top, rotate, opacity, scale }}>
-      <span className="sg-bob" style={{ animationDelay: `${-i * 0.6}s` }}>
-        <Icon size={14} strokeWidth={1.8} />
-        {f.text}
-      </span>
-    </motion.div>
+function SourceDocument({ source }: { source: number }) {
+  if (source === 1) return (
+    <div className="sig-sheet">
+      <div className="sig-document-title"><FileSpreadsheet size={18} aria-hidden="true" /> Ocean freight · FCL</div>
+      <p className="sig-document-meta">Contract extract / USD per container</p>
+      <table>
+        <caption className="sig-sr-only">Example ocean freight rate sheet</caption>
+        <thead><tr><th scope="col">Lane</th><th scope="col">Equipment</th><th scope="col">Basis</th></tr></thead>
+        <tbody>
+          <tr className="sig-selected-row"><td>MAA – RTM</td><td>40′ HC</td><td>Port / port</td></tr>
+          <tr><td>MAA – HAM</td><td>40′ HC</td><td>Port / port</td></tr>
+          <tr><td>BOM – RTM</td><td>20′ GP</td><td>Port / port</td></tr>
+        </tbody>
+      </table>
+      <div className="sig-sheet-note"><span>Terms</span>Origin and destination local charges excluded.</div>
+      <div className="sig-attachment"><Paperclip size={14} aria-hidden="true" /> Source terms retained</div>
+    </div>
   );
-}
-
-function Row({ r, i, p }: { r: (typeof ROWS)[number]; i: number; p: MotionValue<number> }) {
-  const at = 0.46 + i * 0.012;
-  const opacity = useClamped(p, [at - 0.01, at + 0.04], [0, 1]);
-  const x = useClamped(p, [at - 0.01, at + 0.04], [-8, 0]);
+  if (source === 2) return (
+    <div className="sig-conversation">
+      <div className="sig-document-title"><MessageSquare size={18} aria-hidden="true" /> Operations desk</div>
+      <p className="sig-document-meta">Re: Chennai to Rotterdam</p>
+      <div className="sig-chat"><span>Customer · 09:42</span><p>One more thing — cargo will be ready <mark>next week</mark>. Can you check the next sailing?</p></div>
+      <div className="sig-chat sig-chat-reply"><span>Operations · 09:46</span><p>We still need the <mark>exact cargo-ready date</mark> to confirm the schedule.</p></div>
+      <div className="sig-attachment"><Paperclip size={14} aria-hidden="true" /> Linked to the original enquiry</div>
+    </div>
+  );
   return (
-    <motion.div className={`sg-row${r[2] ? ' is-flag' : ''}`} style={{ opacity, x }}>
-      <span>{r[0]}</span>
-      <b>{r[1]}</b>
-    </motion.div>
+    <div className="sig-email">
+      <div className="sig-email-sender"><span className="sig-avatar">AC</span><div><strong>Alex · Customer</strong><span>To: Pricing desk</span></div><time>09:41</time></div>
+      <div className="sig-document-title">Rate request / Chennai to Rotterdam</div>
+      <p>Hi team,</p>
+      <p>Could you quote <mark>1 × 40′ HC</mark> from <mark>Chennai</mark> to <mark>Rotterdam</mark>?</p>
+      <p>We’re moving <mark>machine parts, 18,000 kg</mark>. Please share the ocean freight and any additional charges.</p>
+      <div className="sig-attachment"><Paperclip size={14} aria-hidden="true" /> packing-list.pdf <span>1 attachment</span></div>
+    </div>
   );
 }
 
 export function SignalSection() {
-  const ref = useRef<HTMLElement>(null);
-  const mobile = useIsMobile();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const aOpacity = useClamped(p, [0, 0.3, 0.4], [1, 1, 0]);
-  const aY = useClamped(p, [0.3, 0.4], [0, -30]);
-  const bOpacity = useClamped(p, [0.44, 0.56], [0, 1]);
-  const bY = useClamped(p, [0.44, 0.56], [30, 0]);
-  const cardOpacity = useClamped(p, [0.2, 0.36], [0, 1]);
-  const cardScale = useClamped(p, [0.2, 0.36], [0.94, 1]);
-  const scan = useTransform(p, [0.42, 0.66], ['0%', '100%']);
-  const scanOpacity = useClamped(p, [0.42, 0.46, 0.62, 0.66], [0, 1, 1, 0]);
-  const g = mobile ? CARD.m : CARD.d;
+  const [source, setSource] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const active = SOURCES[source];
+
+  function navigateSources(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next = index;
+    if (event.key === 'ArrowRight') next = (index + 1) % SOURCES.length;
+    else if (event.key === 'ArrowLeft') next = (index + SOURCES.length - 1) % SOURCES.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = SOURCES.length - 1;
+    else return;
+    event.preventDefault();
+    setSource(next);
+    buttons.current[next]?.focus();
+  }
 
   return (
-    <section ref={ref} className="sg" aria-labelledby="sg-title">
-      <div className="sg-sticky">
-        <div className="sg-head">
-          <span className="mx-kicker"><i>01</i> The problem</span>
-          <motion.div className="sg-phase" style={{ opacity: aOpacity, y: aY }}>
-            <h2 id="sg-title">Freight runs on information. <em>Most of it is scattered.</em></h2>
-            <p>Inboxes, attachments, spreadsheets. Pricing teams assemble context before they can price a single lane.</p>
-          </motion.div>
-          <motion.div className="sg-phase" style={{ opacity: bOpacity, y: bY }} aria-hidden="true">
-            <h2>We turn it into <em>context.</em></h2>
-            <p>Software that understands the work, not just digitises the steps.</p>
-          </motion.div>
+    <section className="sig" id="freight-context" aria-labelledby="sig-title">
+      <div className="sig-grid" aria-hidden="true" />
+      <div className="mx-wrap sig-inner">
+        <div className="sig-eyebrow"><span className="sig-rule" /> Intelligence starts with understanding <span className="sig-eyebrow-end">Built around freight</span></div>
+        <div className="sig-intro">
+          <h2 id="sig-title">Before freight moves,<br />information has to <span>connect.</span></h2>
+          <p>The enquiry is in your inbox. The rates are in a spreadsheet. The missing detail is in a follow-up.<br /><strong>Bring the whole shipment into view.</strong></p>
         </div>
 
-        <div className="sg-stage" aria-hidden="true">
-          <motion.div className="sg-card" style={{ left: `${g.left}%`, top: `${g.top}%`, opacity: cardOpacity, scale: cardScale, '--rh': g.rowH, '--hh': g.rowTop - g.top } as never}>
-            <div className="sg-card-head">
-              <span><i className="mx-live" /> Structured freight context</span>
-              <span className="mx-chip">Synthetic data</span>
+        <div className="sig-workspace">
+          <div className="sig-workspace-bar"><span><span className="sig-bracket">[</span> From scattered information to freight context <span className="sig-bracket">]</span></span><span className="sig-example">Illustrative workflow</span></div>
+          <div className="sig-workspace-body">
+            <div className="sig-input">
+              <div className="sig-column-label"><span>Your everyday inputs</span><span>03 sources</span></div>
+              <div className="sig-tabs" role="tablist" aria-label="Explore shipment source documents">
+                {SOURCES.map((item, index) => {
+                  const Icon = item.icon;
+                  return <button key={item.id} type="button" role="tab" id={`sig-tab-${item.id}`} aria-controls="sig-source-panel" aria-selected={source === index} tabIndex={source === index ? 0 : -1} ref={el => { buttons.current[index] = el; }} onClick={() => setSource(index)} onKeyDown={event => navigateSources(event, index)}><Icon size={16} aria-hidden="true" /><span>{item.label}</span></button>;
+                })}
+              </div>
+              <div className="sig-document" id="sig-source-panel" role="tabpanel" aria-labelledby={`sig-tab-${active.id}`} tabIndex={0}>
+                <div className="sig-filebar"><span>{active.file}</span><span>Source / {String(source + 1).padStart(2, '0')}</span></div>
+                <div key={active.id} className="sig-document-content"><SourceDocument source={source} /></div>
+              </div>
+              <span className="sig-input-hint">Select a source. See where it fits.</span>
             </div>
-            <div className="sg-rows">
-              {ROWS.map((r, i) => <Row key={r[0]} r={r} i={i} p={p} />)}
+
+            <div className="sig-engine" aria-hidden="true">
+              <svg className="sig-wires" viewBox="0 0 180 380" fill="none" preserveAspectRatio="none">
+                <path d="M0 90H30Q42 90 42 102V178Q42 190 54 190H180M0 190H180M0 290H30Q42 290 42 278V202Q42 190 54 190" className="sig-wire-base" />
+                <path key={source} d={source === 0 ? 'M0 90H30Q42 90 42 102V178Q42 190 54 190H180' : source === 1 ? 'M0 190H180' : 'M0 290H30Q42 290 42 278V202Q42 190 54 190H180'} className="sig-wire-active" pathLength="1" />
+              </svg>
+              <div className="sig-engine-core"><MatiqMark size={36} /></div>
+              <span className="sig-engine-label">Read<br />Connect<br />Understand</span>
             </div>
-            <motion.i className="sg-scan" style={{ top: scan, opacity: scanOpacity }} />
-          </motion.div>
-          {FRAGS.map((f, i) => <Fragment key={f.text} f={f} i={i} p={p} mobile={mobile} />)}
+
+            <div className="sig-output">
+              <div className="sig-column-label"><span>One connected brief</span><Ship size={17} aria-hidden="true" /></div>
+              <div className="sig-brief">
+                <div className="sig-brief-heading"><span>Shipment context</span><span className="sig-review-label">For team review</span></div>
+                <div className={`sig-route${source === 0 ? ' is-highlighted' : ''}`}>
+                  <div><span>INMAA</span><strong>Chennai</strong></div>
+                  <div className="sig-route-line" aria-hidden="true"><span /><Ship size={21} /><span /></div>
+                  <div><span>NLRTM</span><strong>Rotterdam</strong></div>
+                </div>
+                <dl className="sig-facts">
+                  <div className={source === 0 ? 'is-highlighted' : ''}><dt>Equipment</dt><dd>1 × 40′ high cube</dd></div>
+                  <div className={source === 0 ? 'is-highlighted' : ''}><dt>Cargo</dt><dd>Machine parts · 18,000 kg</dd></div>
+                  <div className={source === 1 ? 'is-highlighted' : ''}><dt>Rate basis</dt><dd>Port to port <span>Local charges excluded</span></dd></div>
+                </dl>
+                <div className={`sig-question${source === 2 ? ' is-highlighted' : ''}`}><span className="sig-question-icon" aria-hidden="true">?</span><div><strong>Cargo-ready date</strong><span>“Next week” needs an exact date.</span></div><span className="sig-open-label">Open</span></div>
+                <div className="sig-brief-footer"><Check size={14} aria-hidden="true" /> Context linked to all three sources</div>
+              </div>
+            </div>
+          </div>
+          <div className="sig-explanation" aria-live="polite" aria-atomic="true"><span className="sig-explanation-index" aria-hidden="true">{String(source + 1).padStart(2, '0')} / 03</span><strong>{active.caption}</strong><p>{active.detail}</p></div>
         </div>
+
+        <div className="sig-bottom"><div><ShieldCheck size={20} aria-hidden="true" /><p>Connected context.<br className="sig-mobile-break" /> <strong>Human judgment, always.</strong></p></div><a href="#quotematiq">Meet the agent built for this work <span className="sig-link-line" aria-hidden="true" /></a></div>
       </div>
     </section>
   );
