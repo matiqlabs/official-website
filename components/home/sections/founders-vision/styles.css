@@ -1,3 +1,87 @@
-.hp .sec-vision {
+.hp .sec-company {
   border-top: 1px solid var(--l);
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 96px 0;
+}
+
+.hp .sec-company-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px 72px;
+  align-items: start;
+}
+
+.hp .sec-company-kicker {
+  margin: 0 0 18px;
+  font: 500 12px/1 var(--mx-plex), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--o);
+}
+
+.mx .hp .sec-company-title {
+  margin: 0;
+  font-weight: 540;
+  font-size: clamp(2rem, 3.6vw, 3.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--b);
+  max-width: 14ch;
+}
+
+.hp .sec-company-link {
+  margin-top: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13px/1 var(--mx-plex), monospace;
+  letter-spacing: 0.04em;
+  color: var(--b);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 90, 31, 0.55);
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.hp .sec-company-link svg {
+  color: var(--o);
+  transition: transform 180ms ease;
+}
+
+.hp .sec-company-link:hover {
+  color: var(--o);
+  border-color: var(--o);
+}
+
+.hp .sec-company-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.hp .sec-company-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 38rem;
+}
+
+.mx .hp .sec-company-body p {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.66;
+  color: rgba(243, 239, 231, 0.74);
+}
+
+@media (max-width: 900px) {
+  .hp .sec-company {
+    padding: 72px 0;
+  }
+
+  .hp .sec-company-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .mx .hp .sec-company-title {
+    max-width: none;
+  }
 }
