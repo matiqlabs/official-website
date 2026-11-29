@@ -1,164 +1,103 @@
 'use client';
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { Check, CircleAlert, Mail, Paperclip, Sparkles, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useInView } from 'framer-motion';
+import { Check, Copy, FileText, Layers3, Mail, Pause, Play, RotateCcw, Ship, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { MatiqMark } from '@/components/Logo';
+import { Eyebrow, moveTab, Reveal } from './JourneyUI';
+import { useJourneyMotion } from './HomeJourney';
 
 const STEPS = [
-  { k: 'Read', title: 'An enquiry lands.', body: 'Email, attachment, any format your customer chose.' },
-  { k: 'Understand', title: 'The shipment, understood.', body: 'Origin, destination, equipment, and what’s missing.' },
-  { k: 'Assemble', title: 'Context, assembled.', body: 'Rate information brought together at the pricing desk.' },
-  { k: 'Review', title: 'Your team decides.', body: 'Prepared for review. People keep commercial control.' },
+  { name: 'Review the context', description: 'Start with the shipment, its source documents and the questions that still need an answer.', icon: Layers3 },
+  { name: 'Shape the quote', description: 'Bring the charges together. Explore a commercial decision with a margin your team controls.', icon: SlidersHorizontal },
+  { name: 'Prepare the response', description: 'Turn that work into a clear draft. Your team reviews the details and decides what goes out.', icon: FileText },
 ];
-
-const enter = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -12 }, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] as const } };
-const list = (i: number) => ({ initial: { opacity: 0, x: -10 }, animate: { opacity: 1, x: 0 }, transition: { delay: 0.15 + i * 0.12, duration: 0.35 } });
-
-function Inbox() {
-  return (
-    <motion.div className="ag-pane" {...enter}>
-      <div className="ag-mail">
-        <div className="ag-mail-head">
-          <span className="ag-avatar">AC</span>
-          <div><b>ops@acme-imports.example</b><small>Fwd: RE: quote needed asap</small></div>
-          <span className="ag-time">09:42</span>
-        </div>
-        <p>
-          Hi team, need a rate for a load <mark style={{ animationDelay: '.4s' }}>from Chicago</mark> going <mark style={{ animationDelay: '.7s' }}>to Dallas, TX</mark>.
-          {' '}<mark style={{ animationDelay: '1s' }}>53ft dry van</mark>, <mark style={{ animationDelay: '1.3s' }}>general cargo</mark>, palletised.
-          {' '}Pickup sometime next week. Pls advise asap.
-        </p>
-        <span className="ag-attach"><Paperclip size={13} /> BOL_scan_0412.pdf</span>
-      </div>
-      <div className="ag-status"><Sparkles size={14} /> Reading enquiry<span className="ag-dots"><i /><i /><i /></span></div>
-    </motion.div>
-  );
-}
-
-const FIELDS: [string, string, boolean?][] = [
-  ['Origin', 'Chicago, IL'], ['Destination', 'Dallas, TX'], ['Mode', 'FTL · Road'],
-  ['Equipment', '53′ dry van'], ['Commodity', 'General cargo'], ['Pickup date', 'Needs confirmation', true],
-];
-function Extract() {
-  return (
-    <motion.div className="ag-pane" {...enter}>
-      <div className="ag-fields">
-        {FIELDS.map(([k, v, flag], i) => (
-          <motion.div key={k} className={`ag-field${flag ? ' is-flag' : ''}`} {...list(i)}>
-            <span>{k}</span>
-            <b>{flag ? <CircleAlert size={14} /> : <Check size={14} />}{v}</b>
-          </motion.div>
-        ))}
-      </div>
-      <div className="ag-status"><Sparkles size={14} /> 5 details found · 1 needs confirmation</div>
-    </motion.div>
-  );
-}
-
-const LINES: [string, string][] = [['Linehaul', '1,840'], ['Fuel surcharge', '312'], ['Accessorials', '95']];
-function Assemble() {
-  return (
-    <motion.div className="ag-pane" {...enter}>
-      <div className="ag-sources">
-        {['Lane history', 'Carrier rates', 'Customer terms'].map((s, i) => (
-          <motion.span key={s} className="ag-source" {...list(i)}><i />{s}</motion.span>
-        ))}
-      </div>
-      <svg className="ag-merge" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
-        {[50, 150, 250].map((x, i) => (
-          <motion.path key={x} d={`M${x} 0 C${x} 24 150 16 150 40`} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.4 + i * 0.1, duration: 0.6 }} />
-        ))}
-      </svg>
-      <motion.div className="ag-quote" {...list(3)}>
-        {LINES.map(([k, v], i) => (
-          <motion.div key={k} className="ag-line" {...list(4 + i)}><span>{k}</span><b>${v}</b></motion.div>
-        ))}
-        <motion.div className="ag-line total" {...list(7)}><span>Draft total · USD</span><b>$2,247</b></motion.div>
-      </motion.div>
-      <div className="ag-status"><Sparkles size={14} /> Illustrative figures · synthetic data</div>
-    </motion.div>
-  );
-}
-
-function Review() {
-  return (
-    <motion.div className="ag-pane" {...enter}>
-      <div className="ag-review">
-        <span className="mx-chip ok"><Check size={12} /> Ready for pricing review</span>
-        <h4>Chicago, IL → Dallas, TX</h4>
-        <p>Next step: confirm pickup date with the customer before sending.</p>
-        <div className="ag-actions">
-          <motion.button type="button" tabIndex={-1} className="ag-btn primary" initial={{ scale: 1 }} animate={{ scale: [1, 1, 0.95, 1] }} transition={{ delay: 1.1, duration: 0.5, times: [0, 0.5, 0.7, 1] }}>
-            <Mail size={14} /> Ask for pickup date
-          </motion.button>
-          <button type="button" tabIndex={-1} className="ag-btn">Edit quote</button>
-        </div>
-        <motion.span className="ag-cursor" initial={{ x: 220, y: 90, opacity: 0 }} animate={{ x: 70, y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.8, ease: 'easeInOut' }} />
-      </div>
-      <div className="ag-status human"><UserRound size={14} /> Human judgement at the centre</div>
-    </motion.div>
-  );
-}
-
-const PANES = [Inbox, Extract, Assemble, Review];
+const CHARGES = [{ name: 'Ocean freight', value: 1480 }, { name: 'Bunker adjustment', value: 180 }, { name: 'Documentation', value: 65 }];
+const COST = CHARGES.reduce((sum, charge) => sum + charge.value, 0);
+const money = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
 
 export function AgentSection() {
-  const ref = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  useMotionValueEvent(p, 'change', v => setStep(Math.min(3, Math.max(0, Math.floor(v * 4 * 0.999)))));
-  const truck = useTransform(p, [0.04, 0.96], ['0%', '100%']);
-  const fill = useTransform(p, [0.04, 0.96], [0, 1]);
-  const Pane = PANES[step];
+  const [markup, setMarkup] = useState(12);
+  const [confirmed, setConfirmed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [copied, setCopied] = useState('');
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { amount: .15 });
+  const reduceMotion = useJourneyMotion();
+  const total = Math.round(COST * (1 + markup / 100));
+  const response = `Illustrative quotation — Chennai to Rotterdam\n1 × 40′ HC · Machine parts · 18,000 kg\nDraft quote: ${money(total)} USD\nBasis: port to port. Local charges excluded.\nCargo-ready date: ${confirmed ? 'confirmed in this example' : 'to be confirmed'}.\nSubject to schedule, capacity and final commercial review.`;
+
+  useEffect(() => {
+    if (!playing || !inView || reduceMotion) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(() => {
+        if (step === STEPS.length - 1) setPlaying(false);
+        else setStep(value => value + 1);
+      }, 5500);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', schedule); };
+  }, [playing, step, inView, reduceMotion]);
+
+  function selectStep(index: number) { setStep(index); setPlaying(false); setCopied(''); }
+  function reset() { setStep(0); setMarkup(12); setConfirmed(false); setPlaying(false); setCopied(''); }
+  async function copyExample() {
+    try { await navigator.clipboard.writeText(response); setCopied('Example copied.'); }
+    catch { setCopied('Copy unavailable. You can select the draft text above.'); }
+  }
 
   return (
-    <section ref={ref} className="ag" id="quotematiq" aria-labelledby="ag-title">
-      <div className="ag-sticky">
-        <div className="ag-copy">
-          <span className="mx-kicker"><i>02</i> Our first product</span>
-          <h2 id="ag-title" className="ag-word">QuoteMatiq</h2>
-          <p className="ag-sub">The AI-native freight pricing and quotation platform. From enquiry to quote, intelligently.</p>
-          <ol className="ag-steps">
-            {STEPS.map((s, i) => (
-              <li key={s.k} className={i === step ? 'is-on' : i < step ? 'is-done' : ''}>
-                <span className="ag-n">0{i + 1}</span>
-                <div>
-                  <b>{s.k}</b>
-                  <AnimatePresence initial={false}>
-                    {i === step && (
-                      <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }}>
-                        <strong>{s.title}</strong> {s.body}
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <Link href="/quotematiq" className="mx-link">Explore QuoteMatiq <span aria-hidden="true">→</span></Link>
-        </div>
-
-        <div className="ag-visual" aria-hidden="true">
-          <div className="ag-window">
-            <div className="ag-bar">
-              <span className="ag-lights"><i /><i /><i /></span>
-              <span>QuoteMatiq<span className="ag-bar-extra"> · Pricing workspace</span></span>
-              <span className="ag-step-tag">{String(step + 1).padStart(2, '0')} / {STEPS[step].k}</span>
+    <section className="hp-product hp-section" id="quotematiq" aria-labelledby="hp-product-title" ref={ref}>
+      <div className="mx-wrap">
+        <Reveal className="hp-product-heading">
+          <div><Eyebrow>Our first product</Eyebrow><h2 id="hp-product-title">Good context.<br /><span>A better starting point.</span></h2></div>
+          <div className="hp-product-summary"><span className="hp-product-name"><MatiqMark size={23} /> QuoteMatiq</span><p>An AI-native pricing and quotation workspace, being built for freight forwarders and brokers.</p><Link className="hp-text-link" href="/quotematiq">Explore the product</Link></div>
+        </Reveal>
+        <div className="hp-product-layout">
+          <div className="hp-product-controls">
+            <div className="hp-step-list" role="tablist" aria-label="Quote walkthrough steps" aria-orientation="vertical">
+              {STEPS.map((item, index) => {
+                const Icon = item.icon;
+                return <button type="button" role="tab" key={item.name} id={`hp-step-${index}`} aria-controls="hp-product-panel" aria-selected={step === index} tabIndex={step === index ? 0 : -1} onClick={() => selectStep(index)} onKeyDown={event => moveTab(event, index, STEPS.length, selectStep)}>
+                  <span className="hp-step-icon"><Icon size={21} aria-hidden="true" /></span><span><strong>{item.name}</strong><span>{item.description}</span></span><span className="hp-step-number" aria-hidden="true">0{index + 1}</span>
+                </button>;
+              })}
             </div>
-            <div className="ag-body">
-              <AnimatePresence mode="wait"><Pane key={step} /></AnimatePresence>
+            <div className="hp-playback">
+              {!reduceMotion && <button type="button" className="hp-play" onClick={() => { if (playing) setPlaying(false); else { if (step === 2) setStep(0); setPlaying(true); } }} aria-pressed={playing}>{playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}{playing ? 'Pause walkthrough' : 'Play walkthrough'}</button>}
+              <button type="button" className="hp-reset" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> Reset example</button>
             </div>
+            <p className="hp-demo-note">Try the example. Figures and workflows are illustrative; current capabilities are discussed in a walkthrough.</p>
           </div>
-          <div className="ag-lane">
-            <span className="ag-city">CHI</span>
-            <div className="ag-track">
-              <motion.i className="ag-track-fill" style={{ scaleX: fill }} />
-              <motion.span className="ag-truck" style={{ left: truck }}>
-                <svg viewBox="0 0 64 24" width="56" height="21"><rect x="0" y="2" width="40" height="15" rx="1.5" fill="#ff6a2b" /><path d="M42 17V7q0-2 2-2h8q2 0 3 2l5 6v4z" fill="#e8ecf3" /><circle cx="9" cy="19" r="3.4" fill="#0b0f16" stroke="#8b96aa" /><circle cx="48" cy="19" r="3.4" fill="#0b0f16" stroke="#8b96aa" /></svg>
-              </motion.span>
+          <div className="hp-app" id="hp-product-panel" role="tabpanel" aria-labelledby={`hp-step-${step}`} tabIndex={0}>
+            <div className="hp-app-bar"><span><MatiqMark size={16} /> QuoteMatiq <span className="hp-app-bar-secondary">/ Pricing desk</span></span><span className="hp-tag">Interactive example</span></div>
+            <div className="hp-app-shipment"><div><span className="hp-mini">ENQUIRY / MAA–RTM</span><h3>Chennai <span aria-hidden="true">—</span> Rotterdam</h3><p>1 × 40′ HC <span>·</span> Machine parts <span>·</span> 18,000 kg</p></div><Ship size={25} strokeWidth={1.3} aria-hidden="true" /></div>
+            <div className="hp-app-content" key={step}>
+              {step === 0 && <>
+                <div className="hp-panel-heading"><h4>The work, in one place.</h4><span className="hp-mini">CONTEXT REVIEW</span></div>
+                <div className="hp-context-list">
+                  {[['Customer enquiry', 'Shipment details and packing list'], ['Ocean rate sheet', 'Port-to-port basis · local charges excluded'], ['Operations follow-up', 'Cargo-ready date needs confirmation']].map(([name, detail], index) => <div key={name}><span className={`hp-context-check${index === 2 && !confirmed ? ' pending' : ''}`}>{index === 2 && !confirmed ? '?' : <Check size={13} aria-hidden="true" />}</span><div><strong>{name}</strong><span>{detail}</span></div><span className="hp-mini">0{index + 1}</span></div>)}
+                </div>
+                <div className="hp-date-check"><div><strong>{confirmed ? 'Sample date confirmed' : 'One detail to clarify'}</strong><p>{confirmed ? 'This example is ready for the next review step.' : '“Next week” needs an exact cargo-ready date.'}</p></div><button type="button" onClick={() => setConfirmed(value => !value)} aria-pressed={confirmed}>{confirmed ? 'Undo' : 'Confirm in example'}</button></div>
+              </>}
+              {step === 1 && <>
+                <div className="hp-panel-heading"><h4>Your commercial call.</h4><span className="hp-mini">SAMPLE CHARGES / USD</span></div>
+                <dl className="hp-charge-list">{CHARGES.map(charge => <div key={charge.name}><dt>{charge.name}</dt><dd>{money(charge.value)}</dd></div>)}</dl>
+                <div className="hp-markup"><label htmlFor="hp-markup">Explore your markup <output htmlFor="hp-markup">{markup}%</output></label><input id="hp-markup" type="range" min="0" max="30" step="1" value={markup} onChange={event => { setMarkup(Number(event.target.value)); setPlaying(false); }} aria-valuetext={`${markup} percent markup`} /><div><span>0%</span><span>30%</span></div></div>
+                <div className="hp-quote-total"><div><span>Draft quote</span><small>Port to port · local charges excluded</small></div><strong>{money(total)}<small>USD</small></strong></div>
+              </>}
+              {step === 2 && <>
+                <div className="hp-panel-heading"><h4>A draft. Your decision.</h4><span className="hp-mini">CUSTOMER RESPONSE</span></div>
+                <div className="hp-response"><div><Mail size={15} aria-hidden="true" /><span>Re: Chennai to Rotterdam</span><span className="hp-tag">Draft</span></div><p>Hi Alex,</p><p>For your 1 × 40′ HC shipment from Chennai to Rotterdam, our indicative quotation is <strong>{money(total)} USD</strong>, on a port-to-port basis.</p><p>Local charges are excluded. {confirmed ? 'The cargo-ready date has been confirmed in this example.' : 'Please confirm the exact cargo-ready date so we can check the sailing.'}</p><p className="hp-response-terms">Subject to schedule, capacity and final commercial review.</p></div>
+                <div className="hp-copy-row"><button type="button" onClick={copyExample}><Copy size={14} aria-hidden="true" />Copy example</button><span role="status">{copied || 'Nothing is sent from this demo.'}</span></div>
+              </>}
             </div>
-            <span className="ag-city">DAL</span>
+            <div className="hp-app-bottom"><span className="hp-mini">{step === 0 ? 'Understand the request' : step === 1 ? 'Apply your judgment' : 'Keep the final say'}</span>{step < 2 ? <button type="button" onClick={() => selectStep(step + 1)}>Next: {step === 0 ? 'shape the quote' : 'prepare the response'}</button> : <Link href="/demo">Discuss your workflow</Link>}</div>
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google';
-import { AgentSection } from '@/components/home/AgentSection';
 import { Hero, HomeNav, ScrollTracker, SmoothScroll } from '@/components/home/Chrome';
-import { Closing, Company, Principles, Thesis, Vocabulary } from '@/components/home/Sections';
+import { HomeJourney } from '@/components/home/HomeJourney';
 import { SignalSection } from '@/components/home/SignalSection';
 import '@/app/home.css';
 
@@ -18,12 +17,7 @@ export default function HomePage() {
       <HomeNav />
       <Hero />
       <SignalSection />
-      <AgentSection />
-      <Vocabulary />
-      <Principles />
-      <Thesis />
-      <Company />
-      <Closing />
+      <HomeJourney />
     </div>
   );
 }
