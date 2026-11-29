@@ -211,7 +211,6 @@ export function mountCargoShip(host: HTMLElement, onReady?: () => void) {
   waterGeometry.rotateX(-Math.PI/2);
   const waterMaterial=new THREE.ShaderMaterial({uniforms,vertexShader:oceanVertex,fragmentShader:oceanFragment});
   scene.add(new THREE.Mesh(waterGeometry,waterMaterial));
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0, elapsed=0, previous=0, visible=true, disposed=false, contextLost=false;
   let paused=false;
   const resize=()=>{
@@ -235,7 +234,7 @@ export function mountCargoShip(host: HTMLElement, onReady?: () => void) {
   }
   function tick(now: number) {
     frame=0;
-    if(disposed || contextLost || document.hidden || !visible || reduced.matches || paused) { previous=0; return; }
+    if(disposed || contextLost || document.hidden || !visible || paused) { previous=0; return; }
     // Cap drawing at 30fps; time remains independent of the refresh rate.
     if(!previous) previous=now;
     const delta=now-previous;
@@ -246,13 +245,12 @@ export function mountCargoShip(host: HTMLElement, onReady?: () => void) {
   }
   function sync() {
     cancelAnimationFrame(frame); frame=0; previous=0;
-    if(!disposed && !contextLost && !document.hidden && visible && !reduced.matches && !paused) frame=requestAnimationFrame(tick);
+    if(!disposed && !contextLost && !document.hidden && visible && !paused) frame=requestAnimationFrame(tick);
     else render();
   }
   const observer=new ResizeObserver(resize); observer.observe(host);
   const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}); intersection.observe(host);
   document.addEventListener('visibilitychange',sync);
-  reduced.addEventListener('change',sync);
   const lost=(event: Event)=>{event.preventDefault();contextLost=true;renderer.domElement.style.visibility='hidden';sync();};
   const restored=()=>{contextLost=false;renderer.domElement.style.visibility='visible';resize();sync();};
   renderer.domElement.addEventListener('webglcontextlost',lost);
@@ -262,7 +260,7 @@ export function mountCargoShip(host: HTMLElement, onReady?: () => void) {
     setPaused(value: boolean) { paused=value;sync(); },
     dispose() {
       disposed=true;cancelAnimationFrame(frame);observer.disconnect();intersection.disconnect();
-      document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);
+      document.removeEventListener('visibilitychange',sync);
       renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);
       const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
       scene.traverse(object=>{if(object instanceof THREE.Mesh){geometries.add(object.geometry);for(const m of Array.isArray(object.material)?object.material:[object.material]){materials.add(m);if(m.map)textures.add(m.map);}}});

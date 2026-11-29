@@ -9,9 +9,6 @@ import { useJourneyMotion } from './HomeJourney';
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
-function Rail({ left, mid, right }: { left: string; mid: string; right: string }) {
-  return <div className="cx-rail mx-wrap" aria-hidden="true"><span>{left}</span><span className="cx-rail-mid">{mid}</span><span>{right}</span></div>;
-}
 function Tag({ title, meta, status, style }: { title: string; meta: string; status?: string; style: React.CSSProperties }) {
   return (
     <div className="hr-tag cx-tag" data-on="1" style={style}>
@@ -35,10 +32,9 @@ export function Manifesto() {
   return (
     <section className="cx cx-man" aria-label="What we do">
       <div className="mx-wrap">
-        <span className="cx-eyebrow"><i /> Chapter 01 · The work</span>
+        <span className="cx-eyebrow"><i /> The work</span>
         <p className="cx-man-text" ref={ref}>{words.map((w, i) => <Word key={i} w={w} i={i} n={words.length} p={scrollYProgress} />)}</p>
       </div>
-      <Rail left="Freight pricing" mid="Inbox · Sheet · Call" right="Built by hand" />
     </section>
   );
 }
@@ -99,7 +95,7 @@ export function Engine() {
         <div className="cx-glow" aria-hidden="true" />
         <div className="mx-wrap cx-eng-grid">
           <div className="cx-eng-copy">
-            <span className="cx-eyebrow"><i /> Chapter 02 · <MatiqMark size={13} /> QuoteMatiq</span>
+            <span className="cx-eyebrow"><i /> <MatiqMark size={13} /> QuoteMatiq</span>
             <h2 id="cx-eng-title" className="cx-sr">How QuoteMatiq works</h2>
             <AnimatePresence mode="wait">
               <motion.div key={step} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.5, ease }}>
@@ -119,7 +115,6 @@ export function Engine() {
             </AnimatePresence>
           </div>
         </div>
-        <Rail left="Illustrative workflow" mid="Read · Reason · Quote" right="Scroll to advance" />
       </div>
     </section>
   );
@@ -143,7 +138,7 @@ export function Speed() {
   return (
     <section className="cx cx-speed" aria-labelledby="cx-speed-title">
       <div className="mx-wrap" ref={ref}>
-        <span className="cx-eyebrow"><i /> Chapter 03 · The difference</span>
+        <span className="cx-eyebrow"><i /> The difference</span>
         <h2 id="cx-speed-title" className="cx-sr">From hours to minutes</h2>
         <div className="cx-speed-row is-old"><small>Manual quote</small><b><Count to={193} run={run} fmt={hm} /></b><motion.i className="cx-strike" initial={{ scaleX: 0 }} animate={run ? { scaleX: 1 } : {}} transition={{ delay: 2.3, duration: 0.7, ease }} /></div>
         <div className="cx-speed-row is-new"><small>With QuoteMatiq</small><b><Count to={4} run={run} fmt={mm} /><em>.</em></b></div>
@@ -196,7 +191,7 @@ export function Layer() {
       <Lanes />
       <div className="cx-layer-grade" aria-hidden="true" />
       <div className="mx-wrap cx-layer-inner">
-        <span className="cx-eyebrow"><i /> Chapter 04 · The platform</span>
+        <span className="cx-eyebrow"><i /> The platform</span>
         <h2 id="cx-layer-title" className="cx-big">One intelligence layer.<br /><span>Every freight decision.</span></h2>
         <p className="cx-lead">QuoteMatiq is the first agent. Each one after it runs on the same freight data and reasoning, so the platform compounds.</p>
         <div className="cx-products">
@@ -207,7 +202,6 @@ export function Layer() {
           ))}
         </div>
       </div>
-      <Rail left="Data → Reasoning → Action" mid="Ocean · Air · Road" right="Vertical AI for freight" />
     </section>
   );
 }
@@ -221,7 +215,7 @@ export function BuiltFor() {
   return (
     <section className="cx cx-who" aria-labelledby="cx-who-title">
       <div className="mx-wrap">
-        <span className="cx-eyebrow"><i /> Chapter 05 · Who it’s for</span>
+        <span className="cx-eyebrow"><i /> Who it’s for</span>
         <h2 id="cx-who-title" className="cx-big">Built for<br />
           <span className="cx-rot"><AnimatePresence mode="wait"><motion.span key={i} initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.55, ease }}>{WHO[i]}</motion.span></AnimatePresence></span>
         </h2>
@@ -240,7 +234,7 @@ export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleM
     <section className="cx-cl" id="contact" aria-labelledby="cx-cl-title">
       <div className="cx-glow is-low" aria-hidden="true" />
       <div className="mx-wrap cx-cl-inner">
-        <span className="cx-eyebrow"><i /> Chapter 06 · Work with us</span>
+        <span className="cx-eyebrow"><i /> Work with us</span>
         <h2 id="cx-cl-title" className="cx-huge">Quote at the speed<br />of freight<em>.</em></h2>
         <div className="cx-cl-paths">
           <Link href="/demo" className="cx-path is-primary"><span>For freight teams</span><b>Become a design partner</b><i aria-hidden="true">→</i></Link>

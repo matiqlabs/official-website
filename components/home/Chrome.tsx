@@ -4,6 +4,7 @@ import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { MatiqLogo } from '@/components/Logo';
+import { useHomeMotion } from './HomeMotion';
 import { PortBackground } from './PortBackground';
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -44,8 +45,9 @@ export function ScrollTracker() {
 }
 
 export function SmoothScroll() {
+  const { paused } = useHomeMotion();
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused) return;
     let raf = 0;
     let lenis: { raf: (t: number) => void; destroy: () => void } | undefined;
     import('lenis').then(({ default: Lenis }) => {
@@ -54,7 +56,7 @@ export function SmoothScroll() {
       raf = requestAnimationFrame(loop);
     });
     return () => { cancelAnimationFrame(raf); lenis?.destroy(); };
-  }, []);
+  }, [paused]);
   return null;
 }
 
@@ -83,11 +85,6 @@ export function Hero() {
           </motion.div>
         </div>
       </motion.div>
-      <div className="hr-rail mx-wrap" aria-hidden="true">
-        <span>13.08° N · 80.29° E</span>
-        <span className="hr-rail-mid">Ocean <i /> Road</span>
-        <span>Real-time scene</span>
-      </div>
     </section>
   );
 }

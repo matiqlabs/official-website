@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Anchor } from '@/lib/port-scene';
+import type { Anchor, PortScene } from '@/lib/port-scene';
+import { useHomeMotion } from './HomeMotion';
 
 type Tag = { id: 'truck' | 'vessel'; mode: string; lane: string; status: string };
 const TAGS: Tag[] = [
@@ -13,12 +14,20 @@ const TAGS: Tag[] = [
 export function PortBackground() {
   const host = useRef<HTMLDivElement>(null);
   const tagRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const sceneRef = useRef<PortScene | undefined>(undefined);
+  const { paused } = useHomeMotion();
+  const pausedRef = useRef(paused);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    pausedRef.current = paused;
+    sceneRef.current?.setPaused(paused);
+  }, [paused]);
+
+  useEffect(() => {
     let disposed = false;
-    let scene: { dispose(): void } | undefined;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let scene: PortScene | undefined;
+    const still = false;
     const onFrame = (anchors: Record<'truck' | 'vessel', Anchor>) => {
       for (const id of ['truck', 'vessel'] as const) {
         const el = tagRefs.current[id];
@@ -32,11 +41,13 @@ export function PortBackground() {
       if (disposed || !host.current) return;
       try {
         scene = mountPortScene(host.current, { still, onFrame, onReady: () => setReady(true) });
+        sceneRef.current = scene;
+        scene.setPaused(pausedRef.current);
       } catch (err) {
         console.warn('Port scene unavailable, keeping the static backdrop.', err);
       }
     });
-    return () => { disposed = true; scene?.dispose(); };
+    return () => { disposed = true; sceneRef.current = undefined; scene?.dispose(); };
   }, []);
 
   return (

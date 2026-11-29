@@ -139,4 +139,3 @@
   .hp .cx-rail { display: none; }
   .hp .cx-speed-row { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { .hp *, .hp *::before, .hp *::after { animation: none !important; } }

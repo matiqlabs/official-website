@@ -187,7 +187,3 @@
   .sig .sig-bottom { flex-direction: column; gap: 12px; margin-top: 24px; }
   .sig .sig-mobile-break { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sig *, .sig *::before, .sig *::after { animation: none !important; transition: none !important; }
-  .sig .sig-wire-active { stroke-dasharray: none; opacity: .65; }
-}

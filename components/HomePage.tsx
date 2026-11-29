@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google';
 import { Hero, HomeNav, ScrollTracker, SmoothScroll } from '@/components/home/Chrome';
 import { HomeJourney } from '@/components/home/HomeJourney';
+import { HomeMotionProvider } from '@/components/home/HomeMotion';
 import '@/app/home.css';
 
 const sans = Geist({ subsets: ['latin'], variable: '--mx-sans' });
@@ -10,12 +11,12 @@ const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['nor
 
 export default function HomePage() {
   return (
-    <div className={`mx ${sans.variable} ${mono.variable} ${serif.variable} ${plex.variable}`}>
+    <HomeMotionProvider className={`mx ${sans.variable} ${mono.variable} ${serif.variable} ${plex.variable}`}>
       <SmoothScroll />
       <ScrollTracker />
       <HomeNav />
       <Hero />
       <HomeJourney />
-    </div>
+    </HomeMotionProvider>
   );
 }

@@ -1,29 +1,23 @@
 'use client';
 
-import { MotionConfig, useReducedMotion } from 'framer-motion';
-import { createContext, useContext, useState } from 'react';
+import { useHomeMotion } from './HomeMotion';
 import { BuiltFor, Closing, Engine, Layer, Manifesto, Speed } from './Sections';
 import './HomeSections.css';
 
-const MotionPreference = createContext(false);
-export function useJourneyMotion() { return useContext(MotionPreference); }
+export function useJourneyMotion() {
+  return useHomeMotion().paused;
+}
 
 export function HomeJourney() {
-  const prefersReducedMotion = useReducedMotion();
-  const [paused, setPaused] = useState(false);
-  const reduceMotion = Boolean(prefersReducedMotion || paused);
+  const { paused, togglePaused } = useHomeMotion();
   return (
-    <MotionPreference.Provider value={reduceMotion}>
-      <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
-        <div className="hp" data-motion={reduceMotion ? 'paused' : 'on'}>
-          <Manifesto />
-          <Engine />
-          <Speed />
-          <Layer />
-          <BuiltFor />
-          <Closing paused={paused} onToggleMotion={() => setPaused(value => !value)} />
-        </div>
-      </MotionConfig>
-    </MotionPreference.Provider>
+    <div className="hp" data-motion={paused ? 'paused' : 'on'}>
+      <Manifesto />
+      <Engine />
+      <Speed />
+      <Layer />
+      <BuiltFor />
+      <Closing paused={paused} onToggleMotion={togglePaused} />
+    </div>
   );
 }

@@ -1035,15 +1035,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
     gap:24px
   }
 }
-@media(prefers-reduced-motion:reduce) {
-  html {
-    scroll-behavior:auto
-  }
-  *,*:before,*:after {
-    animation:none!important;
-    transition:none!important
-  }
-}
 .archive-list {
   margin-top:48px;
   max-width:800px

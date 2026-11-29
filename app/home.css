@@ -393,8 +393,6 @@ body:has(.mx) > .site-footer { display: none; }
   .cl-foot { flex-direction: column; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mx *, .mx *::before, .mx *::after { animation: none !important; transition-duration: 0s !important; }
-  .mx .hs-truck { transform: translateX(520px); }
-  .mx .ag-mail mark { background-size: 100% 100%; color: #fff; }
+.mx[data-motion='paused'] *, .mx[data-motion='paused'] *::before, .mx[data-motion='paused'] *::after {
+  animation-play-state: paused !important;
 }

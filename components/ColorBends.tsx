@@ -251,11 +251,10 @@ export default function ColorBends({
     ro.observe(container);
     resizeObserverRef.current = ro;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const loop = () => {
       const dt = clock.getDelta();
       const elapsed = clock.elapsedTime;
-      material.uniforms.uTime.value = reducedMotion.matches ? 0 : elapsed;
+      material.uniforms.uTime.value = elapsed;
 
       const deg = (rotationRef.current % 360) + autoRotateRef.current * elapsed;
       const rad = (deg * Math.PI) / 180;
@@ -266,17 +265,11 @@ export default function ColorBends({
       cur.lerp(tgt, Math.min(1, dt * pointerSmoothRef.current));
       (material.uniforms.uPointer.value as THREE.Vector2).copy(cur);
       renderer.render(scene, camera);
-      rafRef.current = reducedMotion.matches ? null : requestAnimationFrame(loop);
+      rafRef.current = requestAnimationFrame(loop);
     };
-    const restart = () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      loop();
-    };
-    reducedMotion.addEventListener("change", restart);
     rafRef.current = requestAnimationFrame(loop);
 
     return () => {
-      reducedMotion.removeEventListener("change", restart);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (resizeObserverRef.current) {
         resizeObserverRef.current.disconnect();
