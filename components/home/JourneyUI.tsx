@@ -1,7 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { type ReactNode, type KeyboardEvent } from 'react';
+import { motion, useSpring } from 'framer-motion';
+import { type ReactNode, type KeyboardEvent, type PointerEvent } from 'react';
 import { useJourneyMotion } from './HomeJourney';
 
 export function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -24,4 +24,20 @@ export function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number, 
   select(next);
   const tabs = event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
   tabs?.[next].focus();
+}
+
+/* Pointer-tracked spotlight + subtle 3D tilt. */
+export function Spot({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const reduceMotion = useJourneyMotion();
+  const rx = useSpring(0, { stiffness: 150, damping: 18 });
+  const ry = useSpring(0, { stiffness: 150, damping: 18 });
+  function move(e: PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    e.currentTarget.style.setProperty('--sx', `${x * 100}%`);
+    e.currentTarget.style.setProperty('--sy', `${y * 100}%`);
+    if (!reduceMotion) { ry.set((x - .5) * 8); rx.set((.5 - y) * 8); }
+  }
+  function leave() { rx.set(0); ry.set(0); }
+  return <motion.div className={`hp-spot ${className}`} onPointerMove={move} onPointerLeave={leave} style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}>{children}</motion.div>;
 }

@@ -238,3 +238,60 @@
   .hp .hp-cl-path { padding: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .hp *, .hp *::before, .hp *::after { animation: none !important; } }
+
+/* ---------- Motion layer ---------- */
+.hp .hp-spot { position: relative; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.hp .hp-spot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), #ff5a1f1f, transparent 45%); }
+.hp .hp-spot:hover::after { opacity: 1; }
+.hp .hp-au-grid > div, .hp .hp-cl-paths > div { height: 100%; }
+.hp .hp-au-card:hover { transform: none; }
+
+/* Problem race */
+.hp .hp-pb-card li { transition: color .4s, opacity .4s; }
+.hp .hp-pb-card li.is-idle { color: var(--m2); }
+.hp .hp-pb-card li.is-idle .hp-pb-ic { opacity: .5; }
+.hp .hp-pb-ic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--m); transition: background .3s, color .3s; }
+.hp .hp-pb-card li.is-done .hp-pb-ic { background: #8a867f2e; color: var(--b); }
+.hp .is-matiq li.is-done .hp-pb-ic { background: #ff5a1f2e; color: var(--o); }
+.hp .hp-pb-card li.is-active .hp-pb-ic { color: var(--b); box-shadow: 0 0 0 1px var(--l2); animation: hp-pulse 1.2s infinite; }
+.hp .is-matiq li.is-active .hp-pb-ic { color: var(--o); }
+.hp .hp-pb-card li { grid-template-columns: 22px 1fr auto; }
+.hp .hp-bar i { transition: transform .8s var(--ease); }
+.hp .hp-pb-card li.is-active .hp-bar i { animation: hp-shimmer 1.4s ease-in-out infinite; }
+@keyframes hp-shimmer { 50% { opacity: .45; } }
+@keyframes hp-pulse { 0% { box-shadow: 0 0 0 0 #ff5a1f66; } 100% { box-shadow: 0 0 0 10px #ff5a1f00; } }
+.hp .hp-typing { display: inline-flex; gap: 3px; }
+.hp .hp-typing i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: hp-dot 1s infinite; }
+.hp .hp-typing i:nth-child(2) { animation-delay: .15s; }
+.hp .hp-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes hp-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+.hp .hp-rec { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; animation: hp-blink 1.2s steps(2) infinite; }
+@keyframes hp-blink { 50% { opacity: .2; } }
+.hp .hp-pb-review { transition: border-color .4s, background .4s; }
+.hp .hp-pb-review.is-ready { border-color: #4fd6a566; background: #4fd6a50d; }
+.hp .hp-pb-review:not(.is-ready) svg { color: var(--m2); }
+.hp .hp-pb-total strong { font-variant-numeric: tabular-nums; }
+
+/* Why now progress */
+.hp .hp-wn-list { position: relative; }
+.hp .hp-wn-progress { position: absolute; left: 0; top: 0; width: 1px; background: var(--o); box-shadow: 0 0 12px var(--o); }
+.hp .hp-wn-list li { padding-left: 24px; }
+
+/* Platform flow */
+.hp .hp-pf-pipe { position: relative; height: 34px; margin-left: 126px; display: grid; grid-template-columns: repeat(8, 1fr); }
+.hp .hp-pf-pipe i { position: relative; justify-self: center; width: 1px; background: var(--l2); overflow: hidden; }
+.hp .hp-pf-pipe i::after { content: ''; position: absolute; left: -1px; width: 3px; height: 10px; border-radius: 3px; background: var(--o); box-shadow: 0 0 8px var(--o); animation: hp-up 1.6s linear infinite; animation-delay: inherit; }
+@keyframes hp-up { from { top: 100%; } to { top: -12px; } }
+.hp .hp-pf-status { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 7px 10px; border-radius: 8px; background: #0c0c0d; border: 1px solid var(--l); font-size: 12px; color: var(--b); min-height: 32px; }
+.hp .hp-pf-status i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--o); animation: hp-pulse 1.2s infinite; }
+.hp .hp-pf-status i.ok { background: #4fd6a5; animation: none; }
+.hp .hp-pf-status b { font-weight: 450; }
+.hp .hp-pf-layer { position: relative; overflow: hidden; }
+.hp .hp-pf-layer::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ff5a1f14, transparent); transform: translateX(-100%); animation: hp-scan 4.5s ease-in-out infinite; }
+.hp .hp-pf-layer.is-mid::before { animation-delay: -2.2s; }
+@keyframes hp-scan { 60%, 100% { transform: translateX(100%); } }
+.hp .hp-pf-agent { transition: border-color .3s, transform .3s var(--ease); }
+.hp .hp-pf-agent:not(.is-live):hover { border-color: #ff5a1f66; transform: translateY(-3px); }
+
+@media (max-width: 960px) { .hp .hp-pf-pipe { margin-left: 0; height: 26px; } }
+@media (prefers-reduced-motion: reduce) { .hp .hp-spot { transform: none !important; } }
