@@ -1,7 +1,6 @@
 import { Geist, Geist_Mono, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google';
 import { Hero, HomeNav, ScrollTracker, SmoothScroll } from '@/components/home/Chrome';
 import { HomeJourney } from '@/components/home/HomeJourney';
-import { SignalSection } from '@/components/home/SignalSection';
 import '@/app/home.css';
 
 const sans = Geist({ subsets: ['latin'], variable: '--mx-sans' });
@@ -16,7 +15,6 @@ export default function HomePage() {
       <ScrollTracker />
       <HomeNav />
       <Hero />
-      <SignalSection />
       <HomeJourney />
     </div>
   );

@@ -1,142 +1,164 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Pause, Play, Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Calculator, FileSpreadsheet, FileText, Inbox, Link2, Lock, MessageCircle, Pause, Phone, Plane, Play, Plus, Receipt, Send, ShieldCheck, Ship, Truck, UserCheck, Users, Workflow } from 'lucide-react';
 import Link from 'next/link';
-import { useRef } from 'react';
 import { MatiqMark } from '@/components/Logo';
 import { Eyebrow, Reveal } from './JourneyUI';
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
-/* ---------- Freight vocabulary band ---------- */
-const TERMS = ['RFQ', 'FCL', 'LCL', 'FTL', 'LTL', 'Drayage', 'Incoterms', 'Accessorials', 'Cut-off', '40′ HC', '20′ GP', 'Reefer', 'Bill of lading', 'Spot rate', 'Transit time', 'Lane', 'Demurrage', 'Chargeable weight'];
-export function Vocabulary() {
-  const row = (rev?: boolean) => (
-    <div className={`hp-vb-row${rev ? ' rev' : ''}`}>
-      {[0, 1].map(k => (
-        <div key={k} className="hp-vb-track" aria-hidden={k === 1 || undefined}>
-          {(rev ? [...TERMS].reverse() : TERMS).map(t => <span key={t}>{t}<i /></span>)}
-        </div>
-      ))}
-    </div>
-  );
+/* ---------- 01 Problem ---------- */
+const TODAY = [
+  { icon: Inbox, step: 'Read the enquiry', tool: 'Inbox', w: 0.35 },
+  { icon: FileSpreadsheet, step: 'Find the right rate', tool: 'Spreadsheets', w: 0.8 },
+  { icon: Calculator, step: 'Add surcharges & local charges', tool: 'Calculator', w: 0.6 },
+  { icon: MessageCircle, step: 'Chase missing details', tool: 'WhatsApp', w: 0.95 },
+  { icon: Phone, step: 'Confirm with carrier', tool: 'Phone', w: 0.7 },
+  { icon: Send, step: 'Write the quote', tool: 'Email', w: 0.45 },
+];
+const WITH = [
+  { step: 'Enquiry read & structured', w: 0.12 },
+  { step: 'Rates and charges assembled', w: 0.16 },
+  { step: 'Gaps flagged, draft ready', w: 0.14 },
+];
+const PAINS = [
+  ['Slow replies lose business', 'The first credible quote often wins the shipment.'],
+  ['Missed charges cost margin', 'One forgotten surcharge can erase the profit on a load.'],
+  ['Know-how walks out the door', 'Pricing logic lives in people’s heads, not systems.'],
+];
+function Bar({ w, hot, delay }: { w: number; hot?: boolean; delay: number }) {
+  return <span className="hp-bar"><motion.i className={hot ? 'hot' : ''} initial={{ scaleX: 0 }} whileInView={{ scaleX: w }} viewport={{ once: true, amount: 0.8 }} transition={{ duration: 0.9, delay, ease }} /></span>;
+}
+export function Problem() {
   return (
-    <section className="hp-vb" aria-label="We speak freight">
-      <div className="mx-wrap hp-vb-label"><span>[ Vertical by design ]</span><span>We speak freight</span></div>
-      {row()}
-      {row(true)}
+    <section className="hp-pb hp-section" id="problem" aria-labelledby="hp-pb-title">
+      <div className="mx-wrap">
+        <Reveal className="hp-head hp-head-split">
+          <div><Eyebrow>The problem</Eyebrow><h2 id="hp-pb-title">Every freight quote is<br /><span>built by hand.</span></h2></div>
+          <p>Forwarders win on speed and accuracy. Yet quoting still means stitching together inboxes, spreadsheets and chats, one enquiry at a time.</p>
+        </Reveal>
+        <div className="hp-pb-compare">
+          <div className="hp-pb-card">
+            <div className="hp-pb-card-head"><span className="hp-mono">Today</span><span className="hp-mono">6 steps · 5 tools</span></div>
+            <ul>{TODAY.map(({ icon: Icon, step, tool, w }, i) => (
+              <li key={step}><Icon size={16} aria-hidden="true" /><span>{step}</span><em>{tool}</em><Bar w={w} delay={i * 0.08} /></li>
+            ))}</ul>
+            <div className="hp-pb-total"><span>Re-keyed, every time</span><strong>Hours</strong></div>
+          </div>
+          <div className="hp-pb-card is-matiq">
+            <div className="hp-pb-card-head"><span className="hp-mono"><MatiqMark size={14} /> With QuoteMatiq</span><span className="hp-mono">1 workspace</span></div>
+            <ul>{WITH.map(({ step, w }, i) => (
+              <li key={step}><Workflow size={16} aria-hidden="true" /><span>{step}</span><em>Agent</em><Bar w={w} hot delay={0.4 + i * 0.1} /></li>
+            ))}</ul>
+            <div className="hp-pb-review"><UserCheck size={18} aria-hidden="true" /><div><strong>Your team reviews and sends</strong><span>Margin and final call stay with you.</span></div></div>
+            <div className="hp-pb-total"><span>Context once, reused always</span><strong>Minutes</strong></div>
+          </div>
+        </div>
+        <div className="hp-pains">{PAINS.map(([t, d], i) => <Reveal key={t} delay={i * 0.08}><span className="hp-mono">0{i + 1}</span><strong>{t}</strong><p>{d}</p></Reveal>)}</div>
+        <p className="hp-note">Illustrative comparison of a typical manual quoting workflow.</p>
+      </div>
     </section>
   );
 }
 
-/* ---------- Principles ---------- */
-const PRINCIPLES = [
-  { code: 'MTQU 260501 1', title: 'Vertical by design', body: 'Freight pricing has its own language, data and decisions. We build around them from day one, not around a generic chat box.', points: ['Lanes, equipment, Incoterms', 'Rate sheets as they really look', 'Freight-native vocabulary'] },
-  { code: 'MTQU 260501 2', title: 'Intelligence in the workflow', body: 'AI is only useful where the decision is made. Ours lives inside the enquiry, the rate and the quote, not in another tab.', points: ['Reads what already arrives', 'Connects context to source', 'Surfaces what is missing'] },
-  { code: 'MTQU 260501 3', title: 'Human expertise at the centre', body: 'Built to support freight professionals. Your team sets the margin, reviews the draft and decides what goes out.', points: ['Every figure traceable', 'Your commercial judgment', 'Nothing sent without review'] },
+/* ---------- Who it's for ---------- */
+const SEGMENTS = [
+  { icon: Ship, t: 'Freight forwarders', d: 'Quote ocean, air and road enquiries faster, with every charge accounted for.' },
+  { icon: FileSpreadsheet, t: 'NVOCCs', d: 'Turn contract and spot rates into consistent, on-margin customer quotes.' },
+  { icon: Truck, t: 'Freight brokers', d: 'Respond to load enquiries before the business goes elsewhere.' },
+  { icon: Users, t: 'Pricing & sales teams', d: 'One shared workspace instead of five tabs and a notebook.' },
 ];
-export function Principles() {
+export function Audience() {
   return (
-    <section className="hp-pr hp-section" aria-labelledby="hp-pr-title">
+    <section className="hp-au hp-section" aria-labelledby="hp-au-title">
       <div className="mx-wrap">
-        <Reveal className="hp-head">
-          <Eyebrow>Our approach</Eyebrow>
-          <h2 id="hp-pr-title">Built around freight.<br /><span>Not adapted to it.</span></h2>
-          <p>Three principles shape every product we build, starting with QuoteMatiq.</p>
+        <Reveal className="hp-head hp-head-split">
+          <div><Eyebrow>Who it’s for</Eyebrow><h2 id="hp-au-title">Built for the teams<br /><span>that price freight.</span></h2></div>
+          <p>If your business lives on enquiries and quotations, QuoteMatiq is built for your desk.</p>
         </Reveal>
-        <div className="hp-pr-grid">
-          {PRINCIPLES.map((p, i) => (
-            <Reveal key={p.title} className="hp-pr-card" delay={i * 0.1}>
-              <div className="hp-pr-door" aria-hidden="true"><i /><i /><i /><i /></div>
-              <div className="hp-pr-top"><span className="hp-mono">{p.code}</span><span className="hp-mono hp-pr-num">0{i + 1}</span></div>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-              <ul>{p.points.map(pt => <li key={pt}>{pt}</li>)}</ul>
-              <span className="hp-mono hp-pr-spec">45G1 · MAX GR 32,500 KG</span>
+        <div className="hp-au-grid">
+          {SEGMENTS.map(({ icon: Icon, t, d }, i) => (
+            <Reveal key={t} className="hp-au-card" delay={i * 0.07}>
+              <span className="hp-au-icon"><Icon size={22} strokeWidth={1.5} aria-hidden="true" /></span>
+              <h3>{t}</h3><p>{d}</p>
+              <span className="hp-mono hp-au-n">0{i + 1}</span>
             </Reveal>
           ))}
+        </div>
+        <div className="hp-modes" aria-label="Modes supported">
+          <span className="hp-mono">Across modes</span>
+          <span><Ship size={15} aria-hidden="true" /> Ocean · FCL / LCL</span>
+          <span><Plane size={15} aria-hidden="true" /> Air</span>
+          <span><Truck size={15} aria-hidden="true" /> Road · FTL / LTL</span>
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- Thesis: the intelligence layer ---------- */
-const STAGES = [
-  { name: 'Enquiry', state: 'now' }, { name: 'Pricing', state: 'now' }, { name: 'Quotation', state: 'now' },
-  { name: 'Booking', state: 'next' }, { name: 'Execution', state: 'next' }, { name: 'Invoicing', state: 'next' },
+/* ---------- Why now ---------- */
+const DRIVERS = [
+  ['The work is unstructured', 'Freight still runs on email, PDFs and spreadsheets. Traditional software never reached it.'],
+  ['AI can finally read it', 'Modern models understand messy freight documents well enough to act on them, reliably.'],
+  ['Margins demand it', 'Volatile rates and thin margins reward the teams that quote fastest and most accurately.'],
 ];
-const LAYERS = [
-  { k: 'Action', t: 'Workflows that take action', d: 'Drafts, checks and hand-offs that move the work forward, with people approving every step.' },
-  { k: 'Reasoning', t: 'Intelligent reasoning', d: 'Agents that understand a shipment, a rate and a commercial decision in freight terms.' },
-  { k: 'Data', t: 'Industry-specific data', d: 'Enquiries, rate sheets and threads, structured around how freight actually works.' },
-];
-export function Thesis() {
+export function WhyNow() {
   return (
-    <section className="hp-th hp-section" aria-labelledby="hp-th-title">
+    <section className="hp-wn hp-section" aria-labelledby="hp-wn-title">
       <div className="hp-grid-bg" aria-hidden="true" />
-      <div className="mx-wrap">
-        <Reveal className="hp-head hp-head-split">
-          <div><Eyebrow>Where this goes</Eyebrow><h2 id="hp-th-title">Not another tool.<br /><span>An intelligence layer.</span></h2></div>
-          <p>The next generation of logistics software won’t be a screen you fill in. It will be a layer that understands the work, beneath every step of the freight lifecycle.</p>
+      <div className="mx-wrap hp-wn-grid">
+        <Reveal className="hp-wn-lead">
+          <Eyebrow>Why now</Eyebrow>
+          <h2 id="hp-wn-title">A trillion-dollar industry<br /><span>still runs on inboxes.</span></h2>
+          <p>Global trade depends on freight. Its most important decisions are still made in email threads. That gap is the opportunity.</p>
         </Reveal>
-        <div className="hp-th-stack">
-          {LAYERS.map((l, i) => (
-            <motion.div key={l.k} className="hp-th-layer" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ delay: (2 - i) * 0.15, duration: 0.7, ease }}>
-              <span className="hp-mono">L{3 - i} / {l.k}</span>
-              <strong>{l.t}</strong>
-              <p>{l.d}</p>
-            </motion.div>
+        <ol className="hp-wn-list">
+          {DRIVERS.map(([t, d], i) => (
+            <Reveal key={t} delay={i * 0.1}><li><span className="hp-wn-n">0{i + 1}</span><div><strong>{t}</strong><p>{d}</p></div></li></Reveal>
           ))}
-        </div>
-        <div className="hp-th-flow" role="list" aria-label="Freight lifecycle coverage">
-          {STAGES.map((s, i) => (
-            <motion.div role="listitem" key={s.name} className={`hp-th-stage is-${s.state}`} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
-              <i aria-hidden="true" />
-              <span className="hp-mono">0{i + 1}</span>
-              <strong>{s.name}</strong>
-              <small>{s.state === 'now' ? 'QuoteMatiq' : 'On the roadmap'}</small>
-            </motion.div>
-          ))}
-        </div>
-        <p className="hp-th-foot"><MatiqMark size={18} /> Built one well-understood problem at a time, starting with freight pricing.</p>
+        </ol>
       </div>
     </section>
   );
 }
 
-/* ---------- Company route ---------- */
-const STOPS = [
-  { tag: 'MAA · May 2026', title: 'Founded in Chennai', body: 'A product company focused on the future of freight and logistics software, close to one of India’s busiest ports.' },
-  { tag: 'Now', title: 'Building QuoteMatiq', body: 'Shaped alongside freight professionals and early design partners, one workflow at a time.' },
-  { tag: 'Next', title: 'The intelligence layer', body: 'More of the freight workflow, on a reusable foundation of data, reasoning and action.' },
+/* ---------- Platform ---------- */
+const AGENTS = [
+  { icon: Calculator, t: 'QuoteMatiq', d: 'Pricing & quotation', live: true },
+  { icon: Workflow, t: 'Booking agent', d: 'Enquiry to confirmed booking' },
+  { icon: FileText, t: 'Document agent', d: 'B/L, invoices, customs docs' },
+  { icon: Receipt, t: 'Audit agent', d: 'Carrier invoice reconciliation' },
 ];
-export function Company() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 60%'] });
-  const draw = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+export function Platform() {
   return (
-    <section className="hp-co hp-section" id="company" aria-labelledby="hp-co-title">
+    <section className="hp-pf hp-section" aria-labelledby="hp-pf-title">
       <div className="mx-wrap">
         <Reveal className="hp-head hp-head-split">
-          <div><Eyebrow>The company</Eyebrow><h2 id="hp-co-title">Building for the businesses<br /><span>that move the world.</span></h2></div>
-          <div><p>Matiq Labs is an applied AI company building agentic software for freight forwarders, brokers and the teams behind global trade.</p><Link href="/about" className="hp-text-link">Meet the team</Link></div>
+          <div><Eyebrow>The platform</Eyebrow><h2 id="hp-pf-title">One product today.<br /><span>A platform by design.</span></h2></div>
+          <p>QuoteMatiq is the first agent on a shared freight foundation. Every new workflow reuses the same data and reasoning, so each product ships faster than the last.</p>
         </Reveal>
-        <div className="hp-co-route" ref={ref}>
-          <div className="hp-co-line" aria-hidden="true"><motion.i style={{ width: draw }} /></div>
-          {STOPS.map((s, i) => (
-            <Reveal key={s.title} className={`hp-co-stop${i === 2 ? ' is-next' : ''}`} delay={i * 0.12}>
-              <i className="hp-co-pin" aria-hidden="true" />
-              <span className="hp-mono">{s.tag}</span>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-            </Reveal>
-          ))}
+        <div className="hp-pf-stack">
+          <div className="hp-pf-row">
+            <span className="hp-pf-label hp-mono">Agents</span>
+            <div className="hp-pf-agents">
+              {AGENTS.map(({ icon: Icon, t, d, live }, i) => (
+                <motion.div key={t} className={`hp-pf-agent${live ? ' is-live' : ''}`} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ delay: i * 0.08, duration: 0.6, ease }}>
+                  <Icon size={18} aria-hidden="true" /><strong>{t}</strong><span>{d}</span>
+                  <em className="hp-mono">{live ? 'Building now' : 'Roadmap'}</em>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+          <div className="hp-pf-row"><span className="hp-pf-label hp-mono">Reasoning</span><div className="hp-pf-layer is-mid"><strong>Freight reasoning engine</strong><span>Lanes · equipment · Incoterms · charges · commercial rules</span></div></div>
+          <div className="hp-pf-row"><span className="hp-pf-label hp-mono">Data</span><div className="hp-pf-layer"><strong>Freight data layer</strong><span>Enquiries · rate sheets · schedules · documents · history</span></div></div>
         </div>
-        <dl className="hp-co-facts">
-          {[['HQ', 'Chennai, India'], ['Focus', 'Freight & logistics'], ['First product', 'QuoteMatiq'], ['Approach', 'Human-in-the-loop AI']].map(([k, v]) => <div key={k}><dt className="hp-mono">{k}</dt><dd>{v}</dd></div>)}
-        </dl>
+        <div className="hp-trust">
+          {[[UserCheck, 'Human approval on every quote'], [Link2, 'Every figure traced to its source'], [Lock, 'Your commercial data stays yours'], [ShieldCheck, 'Built with freight operators']].map(([Icon, t]) => {
+            const I = Icon as typeof Lock;
+            return <span key={t as string}><I size={17} aria-hidden="true" />{t as string}</span>;
+          })}
+        </div>
       </div>
     </section>
   );
@@ -144,11 +166,10 @@ export function Company() {
 
 /* ---------- FAQ ---------- */
 const FAQ = [
-  ['Who is QuoteMatiq for?', 'Freight forwarders, NVOCCs and brokers whose teams receive enquiries and prepare customer quotations, across ocean, air and road.'],
-  ['Does it replace my pricing team?', 'No. It prepares the context and the draft. Your team keeps control of rates, margins and what is sent to the customer.'],
-  ['Do we need to change our systems?', 'QuoteMatiq is designed to work with the inputs you already have: emails, rate sheets and follow-ups. We’ll discuss integrations in a walkthrough.'],
-  ['How is our data handled?', 'Your commercial data stays yours. We treat rate sheets and customer information as confidential and use it only to deliver the service.'],
-  ['How do we get started?', 'Request a demo. We’ll walk through your current quoting workflow and show where QuoteMatiq fits.'],
+  ['Does it replace my pricing team?', 'No. It prepares the context and the draft. Your team keeps control of rates, margins and what goes to the customer.'],
+  ['Do we need to change our systems?', 'No. QuoteMatiq starts from what you already use: emails, rate sheets and follow-ups.'],
+  ['How is our data handled?', 'Your rates and customer information are treated as confidential and used only to deliver the service.'],
+  ['How do we get started?', 'Book a walkthrough. We map your current quoting flow and show where QuoteMatiq fits.'],
 ];
 export function Questions() {
   return (
@@ -156,7 +177,7 @@ export function Questions() {
       <div className="mx-wrap hp-faq-grid">
         <Reveal className="hp-head">
           <Eyebrow>Questions</Eyebrow>
-          <h2 id="hp-faq-title">Good questions.<br /><span>Straight answers.</span></h2>
+          <h2 id="hp-faq-title">Straight answers.</h2>
           <p>Anything else? <a className="hp-text-link" href="mailto:info@matiqlabs.com">info@matiqlabs.com</a></p>
         </Reveal>
         <div className="hp-faq-list">
@@ -172,18 +193,29 @@ export function Questions() {
   );
 }
 
-/* ---------- Closing ---------- */
+/* ---------- Closing: two paths ---------- */
 export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleMotion: () => void }) {
   return (
     <section className="hp-cl" id="contact" aria-labelledby="hp-cl-title">
       <div className="hp-grid-bg" aria-hidden="true" />
-      <div className="mx-wrap hp-cl-inner">
-        <Eyebrow>Let’s talk freight</Eyebrow>
-        <h2 id="hp-cl-title">See QuoteMatiq in<br /><span>your pricing workflow.</span></h2>
-        <p>If your team handles freight enquiries and prepares customer quotations, we’d like to show you what we’re building.</p>
-        <div className="hp-cl-actions">
-          <Link href="/demo" className="hr-btn">Request a demo<span aria-hidden="true">→</span></Link>
-          <a href="mailto:info@matiqlabs.com" className="hr-ghost">info@matiqlabs.com</a>
+      <div className="mx-wrap">
+        <Reveal className="hp-cl-head">
+          <Eyebrow>Work with us</Eyebrow>
+          <h2 id="hp-cl-title">Let’s build the future<br /><span>of freight, together.</span></h2>
+        </Reveal>
+        <div className="hp-cl-paths">
+          <Reveal className="hp-cl-path is-primary">
+            <span className="hp-mono">For freight teams</span>
+            <h3>Become a design partner.</h3>
+            <ul><li>Early access to QuoteMatiq</li><li>Shape the roadmap around your desk</li><li>Hands-on onboarding from the founders</li></ul>
+            <Link href="/demo" className="hr-btn">Request a demo<span aria-hidden="true">→</span></Link>
+          </Reveal>
+          <Reveal className="hp-cl-path" delay={0.1}>
+            <span className="hp-mono">For investors</span>
+            <h3>Back the intelligence layer for freight.</h3>
+            <ul><li>Vertical AI for a trillion-dollar industry</li><li>Platform foundation, first product in market</li><li>Founded in Chennai, built for global trade</li></ul>
+            <a href="mailto:info@matiqlabs.com?subject=Investor%20enquiry" className="hp-cl-ghost">Talk to the founders <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </Reveal>
         </div>
       </div>
       <div className="hp-cl-road" aria-hidden="true"><div className="hp-cl-lane" /><span className="hp-cl-box" /><span className="hp-cl-box b2" /><span className="hp-cl-box b3" /></div>
@@ -197,7 +229,6 @@ export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleM
         <div className="hp-foot-bar">
           <span className="hp-mono">© {new Date().getFullYear()} Matiq Labs · 13.08° N · 80.29° E · Chennai</span>
           <button type="button" className="hp-motion" onClick={onToggleMotion} aria-pressed={paused}>{paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}{paused ? 'Resume motion' : 'Pause motion'}</button>
-          <Link href="/demo" className="hp-mono hp-foot-top">Book a walkthrough <ArrowUpRight size={13} aria-hidden="true" /></Link>
         </div>
       </footer>
     </section>
