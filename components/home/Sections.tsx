@@ -1,280 +1,258 @@
 'use client';
 
-import { animate, motion, useInView, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Calculator, Check, FileSpreadsheet, FileText, Inbox, Link2, Lock, MessageCircle, Pause, Phone, Plane, Play, Plus, Receipt, Send, ShieldCheck, Ship, Truck, UserCheck, Users, Workflow } from 'lucide-react';
+import { AnimatePresence, animate, motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { MatiqMark } from '@/components/Logo';
 import { useJourneyMotion } from './HomeJourney';
-import { Eyebrow, Reveal, Spot } from './JourneyUI';
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
-/* ---------- 01 Problem: live race ---------- */
-const TODAY = [
-  { icon: Inbox, step: 'Read the enquiry', tool: 'Inbox', min: 8 },
-  { icon: FileSpreadsheet, step: 'Find the right rate', tool: 'Spreadsheets', min: 35 },
-  { icon: Calculator, step: 'Add surcharges & local charges', tool: 'Calculator', min: 25 },
-  { icon: MessageCircle, step: 'Chase missing details', tool: 'WhatsApp', min: 70 },
-  { icon: Phone, step: 'Confirm with carrier', tool: 'Phone', min: 40 },
-  { icon: Send, step: 'Write the quote', tool: 'Email', min: 15 },
-];
-const WITH = [
-  { step: 'Enquiry read & structured', min: 1 },
-  { step: 'Rates and charges assembled', min: 2 },
-  { step: 'Gaps flagged, draft ready', min: 1 },
-];
-const PAINS = [
-  ['Slow replies lose business', 'The first credible quote often wins the shipment.'],
-  ['Missed charges cost margin', 'One forgotten surcharge can erase the profit on a load.'],
-  ['Know-how walks out the door', 'Pricing logic lives in people’s heads, not systems.'],
-];
-const TICKS = 16; // today finishes at tick 12, then holds
-const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`);
-function Clock({ value }: { value: number }) {
-  const ref = useRef<HTMLElement>(null);
-  const prev = useRef(0);
-  useEffect(() => {
-    const c = animate(prev.current, value, { duration: 0.8, ease: 'easeOut', onUpdate: v => { if (ref.current) ref.current.textContent = fmt(Math.round(v)); } });
-    prev.current = value;
-    return () => c.stop();
-  }, [value]);
-  return <strong ref={ref}>{fmt(0)}</strong>;
+function Rail({ left, mid, right }: { left: string; mid: string; right: string }) {
+  return <div className="cx-rail mx-wrap" aria-hidden="true"><span>{left}</span><span className="cx-rail-mid">{mid}</span><span>{right}</span></div>;
 }
-export function Problem() {
+function Tag({ title, meta, status, style }: { title: string; meta: string; status?: string; style: React.CSSProperties }) {
+  return (
+    <div className="hr-tag cx-tag" data-on="1" style={style}>
+      <span className="hr-tag-reticle" /><span className="hr-tag-stem" />
+      <span className="hr-tag-card"><span className="hr-tag-mode">{meta}</span><b>{title}</b>{status && <span className="hr-tag-status"><i />{status}</span>}</span>
+    </div>
+  );
+}
+
+/* ---------- 01 Manifesto: words light up on scroll ---------- */
+const MANIFESTO = 'Freight moves the world. Yet every quote is still built by hand, across inboxes, spreadsheets and calls. We are building the intelligence that does the work.';
+function Word({ w, i, n, p }: { w: string; i: number; n: number; p: MotionValue<number> }) {
+  const o = useTransform(p, [i / n, (i + 1) / n], [0.14, 1]);
+  const hot = /intelligence|hand,/.test(w);
+  return <motion.span style={{ opacity: o }} className={hot ? 'hot' : ''}>{w} </motion.span>;
+}
+export function Manifesto() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.35 });
-  const reduceMotion = useJourneyMotion();
-  const [tick, setTick] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] });
+  const words = MANIFESTO.split(' ');
+  return (
+    <section className="cx cx-man" aria-label="What we do">
+      <div className="mx-wrap">
+        <span className="cx-eyebrow"><i /> Chapter 01 · The work</span>
+        <p className="cx-man-text" ref={ref}>{words.map((w, i) => <Word key={i} w={w} i={i} n={words.length} p={scrollYProgress} />)}</p>
+      </div>
+      <Rail left="Freight pricing" mid="Inbox · Sheet · Call" right="Built by hand" />
+    </section>
+  );
+}
+
+/* ---------- 02 Engine: pinned scroll scene ---------- */
+const STAGES = [
+  { k: 'Read', t: 'Reads every enquiry.', d: 'Emails, rate sheets and threads, understood in freight terms.' },
+  { k: 'Reason', t: 'Prices like your best desk.', d: 'Lanes, surcharges and local charges matched to source.' },
+  { k: 'Quote', t: 'Drafts it. You send it.', d: 'Your margin. Your review. Your final call.' },
+];
+function StageRead() {
+  return (
+    <div className="cx-doc">
+      <div className="cx-doc-bar"><span>Inbox / rate request</span><span>09:41</span></div>
+      <p className="cx-doc-from"><b>Alex · Customer</b> to Pricing desk</p>
+      <p>Hi team, could you quote <mark>1 × 40′ HC</mark> from <mark>Chennai</mark> to <mark>Rotterdam</mark>?</p>
+      <p>Cargo is <mark>machine parts, 18,000 kg</mark>. Ready <mark className="warn">next week</mark>.</p>
+      <Tag meta="Origin → Dest" title="INMAA → NLRTM" status="Extracted" style={{ left: '62%', top: '44%' }} />
+      <Tag meta="Open question" title="Cargo-ready date" style={{ left: '30%', top: '96%' }} />
+    </div>
+  );
+}
+const CHARGES: [string, number][] = [['Ocean freight · 40′ HC', 1480], ['Bunker adjustment', 180], ['Documentation', 65], ['Margin · 12%', 207]];
+function StageReason() {
+  return (
+    <div className="cx-doc">
+      <div className="cx-doc-bar"><span>Pricing / MAA → RTM</span><span>Source: ocean-rates.xlsx</span></div>
+      <ul className="cx-lines">
+        {CHARGES.map(([n, v], i) => <motion.li key={n} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.18, duration: 0.5, ease }}><span>{n}</span><b>${v.toLocaleString('en-US')}</b></motion.li>)}
+      </ul>
+      <motion.div className="cx-total" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}><span>Draft total</span><b>$1,932</b></motion.div>
+      <Tag meta="Matched to" title="Contract rate · Q4" status="Traced" style={{ left: '70%', top: '30%' }} />
+    </div>
+  );
+}
+function StageQuote() {
+  return (
+    <div className="cx-doc">
+      <div className="cx-doc-bar"><span>Draft / Re: Chennai → Rotterdam</span><span className="cx-draft">Draft</span></div>
+      <p>Hi Alex,</p>
+      <p>Our quotation for 1 × 40′ HC, Chennai to Rotterdam, is <b className="cx-hl">$1,932 USD</b>, port to port.</p>
+      <p>Please confirm the exact cargo-ready date so we can lock the sailing.</p>
+      <div className="cx-approve"><span>Awaiting your approval</span><button type="button" tabIndex={-1}>Approve &amp; send</button></div>
+      <Tag meta="Human in the loop" title="Nothing sends without you" style={{ left: '58%', top: '88%' }} />
+    </div>
+  );
+}
+export function Engine() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const [step, setStep] = useState(0);
+  useMotionValueEvent(scrollYProgress, 'change', v => setStep(Math.min(2, Math.floor(v * 3))));
+  const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+  const s = STAGES[step];
+  return (
+    <section className="cx-eng" ref={ref} id="quotematiq" aria-labelledby="cx-eng-title">
+      <div className="cx-eng-pin">
+        <div className="cx-glow" aria-hidden="true" />
+        <div className="mx-wrap cx-eng-grid">
+          <div className="cx-eng-copy">
+            <span className="cx-eyebrow"><i /> Chapter 02 · <MatiqMark size={13} /> QuoteMatiq</span>
+            <h2 id="cx-eng-title" className="cx-sr">How QuoteMatiq works</h2>
+            <AnimatePresence mode="wait">
+              <motion.div key={step} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.5, ease }}>
+                <span className="cx-eng-k">0{step + 1} — {s.k}</span>
+                <p className="cx-eng-t">{s.t}</p>
+                <p className="cx-eng-d">{s.d}</p>
+              </motion.div>
+            </AnimatePresence>
+            <div className="cx-steps">{STAGES.map((x, i) => <span key={x.k} className={i === step ? 'on' : i < step ? 'done' : ''}>{x.k}</span>)}</div>
+            <div className="cx-prog"><motion.i style={{ width: bar }} /></div>
+          </div>
+          <div className="cx-eng-stage">
+            <AnimatePresence mode="wait">
+              <motion.div key={step} initial={{ opacity: 0, scale: 0.96, rotateX: 8 }} animate={{ opacity: 1, scale: 1, rotateX: 0 }} exit={{ opacity: 0, scale: 1.03, filter: 'blur(6px)' }} transition={{ duration: 0.55, ease }}>
+                {step === 0 ? <StageRead /> : step === 1 ? <StageReason /> : <StageQuote />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+        <Rail left="Illustrative workflow" mid="Read · Reason · Quote" right="Scroll to advance" />
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 03 Hours to minutes ---------- */
+function Count({ to, run, fmt }: { to: number; run: boolean; fmt: (v: number) => string }) {
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (reduceMotion) { setTick(12); return; }
-    if (!inView) return;
-    const id = setInterval(() => setTick(t => (t + 1) % TICKS), 850);
-    return () => clearInterval(id);
-  }, [inView, reduceMotion]);
-  const todayDone = Math.min(6, Math.floor(tick / 2));
-  const withDone = Math.min(3, tick);
-  const todayMin = TODAY.slice(0, todayDone).reduce((a, x) => a + x.min, 0);
-  const withMin = WITH.slice(0, withDone).reduce((a, x) => a + x.min, 0);
+    if (!run) return;
+    const c = animate(0, to, { duration: 2.2, ease: [0.16, 1, 0.3, 1], onUpdate: v => { if (ref.current) ref.current.textContent = fmt(Math.round(v)); } });
+    return () => c.stop();
+  }, [run, to, fmt]);
+  return <span ref={ref}>{fmt(0)}</span>;
+}
+const hm = (m: number) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+const mm = (m: number) => `${m}m`;
+export function Speed() {
+  const ref = useRef<HTMLDivElement>(null);
+  const run = useInView(ref, { once: true, amount: 0.5 });
   return (
-    <section className="hp-pb hp-section" id="problem" aria-labelledby="hp-pb-title">
-      <div className="mx-wrap">
-        <Reveal className="hp-head hp-head-split">
-          <div><Eyebrow>The problem</Eyebrow><h2 id="hp-pb-title">Every freight quote is<br /><span>built by hand.</span></h2></div>
-          <p>Forwarders win on speed and accuracy. Yet quoting still means stitching together inboxes, spreadsheets and chats, one enquiry at a time.</p>
-        </Reveal>
-        <div className="hp-pb-compare" ref={ref}>
-          <div className="hp-pb-card">
-            <div className="hp-pb-card-head"><span className="hp-mono"><i className="hp-rec" /> Today · manual</span><span className="hp-mono">{todayDone}/6 steps</span></div>
-            <ul>{TODAY.map(({ icon: Icon, step, tool }, i) => {
-              const state = i < todayDone ? 'done' : i === todayDone && tick < 12 ? 'active' : 'idle';
-              return <li key={step} className={`is-${state}`}><span className="hp-pb-ic">{state === 'done' ? <Check size={14} aria-hidden="true" /> : <Icon size={15} aria-hidden="true" />}</span><span>{step}</span><em>{state === 'active' ? <span className="hp-typing"><i /><i /><i /></span> : tool}</em><span className="hp-bar"><i style={{ transform: `scaleX(${state === 'done' ? 1 : state === 'active' ? 0.55 : 0})` }} /></span></li>;
-            })}</ul>
-            <div className="hp-pb-total"><span>Time to quote</span><Clock value={todayMin} /></div>
-          </div>
-          <div className="hp-pb-card is-matiq">
-            <div className="hp-pb-card-head"><span className="hp-mono"><MatiqMark size={14} /> With QuoteMatiq</span><span className="hp-mono">{withDone}/3 steps</span></div>
-            <ul>{WITH.map(({ step }, i) => {
-              const state = i < withDone ? 'done' : i === withDone ? 'active' : 'idle';
-              return <li key={step} className={`is-${state}`}><span className="hp-pb-ic">{state === 'done' ? <Check size={14} aria-hidden="true" /> : <Workflow size={15} aria-hidden="true" />}</span><span>{step}</span><em>{state === 'active' ? <span className="hp-typing"><i /><i /><i /></span> : 'Agent'}</em><span className="hp-bar"><i className="hot" style={{ transform: `scaleX(${state === 'done' ? 1 : state === 'active' ? 0.55 : 0})` }} /></span></li>;
-            })}</ul>
-            <div className={`hp-pb-review${withDone === 3 ? ' is-ready' : ''}`}><UserCheck size={18} aria-hidden="true" /><div><strong>{withDone === 3 ? 'Draft ready. Your team reviews and sends.' : 'Preparing draft…'}</strong><span>Margin and final call stay with you.</span></div></div>
-            <div className="hp-pb-total"><span>Time to quote</span><Clock value={withMin} /></div>
-          </div>
-        </div>
-        <div className="hp-pains">{PAINS.map(([t, d], i) => <Reveal key={t} delay={i * 0.08}><span className="hp-mono">0{i + 1}</span><strong>{t}</strong><p>{d}</p></Reveal>)}</div>
-        <p className="hp-note">Live simulation of a typical manual quoting workflow. Timings are illustrative.</p>
+    <section className="cx cx-speed" aria-labelledby="cx-speed-title">
+      <div className="mx-wrap" ref={ref}>
+        <span className="cx-eyebrow"><i /> Chapter 03 · The difference</span>
+        <h2 id="cx-speed-title" className="cx-sr">From hours to minutes</h2>
+        <div className="cx-speed-row is-old"><small>Manual quote</small><b><Count to={193} run={run} fmt={hm} /></b><motion.i className="cx-strike" initial={{ scaleX: 0 }} animate={run ? { scaleX: 1 } : {}} transition={{ delay: 2.3, duration: 0.7, ease }} /></div>
+        <div className="cx-speed-row is-new"><small>With QuoteMatiq</small><b><Count to={4} run={run} fmt={mm} /><em>.</em></b></div>
+        <p className="cx-speed-foot">Same enquiry. Same rates. Your team spends its time on the decision, not the data entry.<span>Illustrative timings</span></p>
       </div>
     </section>
   );
 }
 
-/* ---------- Who it's for ---------- */
-const SEGMENTS = [
-  { icon: Ship, t: 'Freight forwarders', d: 'Quote ocean, air and road enquiries faster, with every charge accounted for.' },
-  { icon: FileSpreadsheet, t: 'NVOCCs', d: 'Turn contract and spot rates into consistent, on-margin customer quotes.' },
-  { icon: Truck, t: 'Freight brokers', d: 'Respond to load enquiries before the business goes elsewhere.' },
-  { icon: Users, t: 'Pricing & sales teams', d: 'One shared workspace instead of five tabs and a notebook.' },
-];
-export function Audience() {
+/* ---------- 04 The layer: perspective lanes canvas ---------- */
+function Lanes() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const reduceMotion = useJourneyMotion();
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    let raf = 0, w = 0, h = 0, t = 0;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const size = () => { w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); window.addEventListener('resize', size);
+    const N = 26;
+    const pulses = Array.from({ length: 22 }, () => ({ lane: Math.floor(Math.random() * N), z: Math.random(), v: 0.0022 + Math.random() * 0.004 }));
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const hy = h * 0.38, vx = w / 2;
+      const proj = (lane: number, z: number) => { const x0 = (lane / (N - 1) - 0.5) * w * 3.2; const k = z * z; return [vx + x0 * k, hy + (h - hy) * k] as const; };
+      ctx.lineWidth = 1;
+      for (let i = 0; i < N; i++) { const [x1, y1] = proj(i, 0.02), [x2, y2] = proj(i, 1); ctx.strokeStyle = 'rgba(243,239,231,0.07)'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+      for (let j = 0; j < 14; j++) { const z = ((j / 14 + t * 0.06) % 1); const y = hy + (h - hy) * z * z; ctx.strokeStyle = `rgba(243,239,231,${0.02 + z * 0.08})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      for (const p of pulses) {
+        if (!reduceMotion) p.z += p.v; if (p.z > 1) { p.z = 0; p.lane = Math.floor(Math.random() * N); }
+        const [x, y] = proj(p.lane, p.z), [tx, ty] = proj(p.lane, Math.max(0, p.z - 0.12));
+        const g = ctx.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(255,90,31,0)'); g.addColorStop(1, `rgba(255,90,31,${0.3 + p.z * 0.7})`);
+        ctx.strokeStyle = g; ctx.lineWidth = 1 + p.z * 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = `rgba(255,180,140,${p.z})`; ctx.beginPath(); ctx.arc(x, y, 1 + p.z * 2, 0, Math.PI * 2); ctx.fill();
+      }
+      const hg = ctx.createRadialGradient(vx, hy, 0, vx, hy, w * 0.4); hg.addColorStop(0, 'rgba(255,90,31,0.22)'); hg.addColorStop(1, 'rgba(255,90,31,0)'); ctx.fillStyle = hg; ctx.fillRect(0, 0, w, h);
+      if (!reduceMotion) t += 1 / 60;
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', size); };
+  }, [reduceMotion]);
+  return <canvas ref={ref} className="cx-lanes" aria-hidden="true" />;
+}
+const PRODUCTS = [['QuoteMatiq', 'Pricing & quotes', 'Building now'], ['Booking', 'Enquiry to booking', 'Next'], ['Documents', 'B/L, invoices, customs', 'Next'], ['Audit', 'Carrier invoice checks', 'Next']];
+export function Layer() {
   return (
-    <section className="hp-au hp-section" aria-labelledby="hp-au-title">
-      <div className="mx-wrap">
-        <Reveal className="hp-head hp-head-split">
-          <div><Eyebrow>Who it’s for</Eyebrow><h2 id="hp-au-title">Built for the teams<br /><span>that price freight.</span></h2></div>
-          <p>If your business lives on enquiries and quotations, QuoteMatiq is built for your desk.</p>
-        </Reveal>
-        <div className="hp-au-grid">
-          {SEGMENTS.map(({ icon: Icon, t, d }, i) => (
-            <Reveal key={t} delay={i * 0.07}><Spot className="hp-au-card">
-              <span className="hp-au-icon"><Icon size={22} strokeWidth={1.5} aria-hidden="true" /></span>
-              <h3>{t}</h3><p>{d}</p>
-              <span className="hp-mono hp-au-n">0{i + 1}</span>
-            </Spot></Reveal>
+    <section className="cx-layer" aria-labelledby="cx-layer-title">
+      <Lanes />
+      <div className="cx-layer-grade" aria-hidden="true" />
+      <div className="mx-wrap cx-layer-inner">
+        <span className="cx-eyebrow"><i /> Chapter 04 · The platform</span>
+        <h2 id="cx-layer-title" className="cx-big">One intelligence layer.<br /><span>Every freight decision.</span></h2>
+        <p className="cx-lead">QuoteMatiq is the first agent. Each one after it runs on the same freight data and reasoning, so the platform compounds.</p>
+        <div className="cx-products">
+          {PRODUCTS.map(([n, d, s], i) => (
+            <motion.div key={n} className={i === 0 ? 'is-live' : ''} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ delay: i * 0.1, duration: 0.6, ease }}>
+              <span>{s}</span><b>{n}</b><small>{d}</small>
+            </motion.div>
           ))}
         </div>
-        <div className="hp-modes" aria-label="Modes supported">
-          <span className="hp-mono">Across modes</span>
-          <span><Ship size={15} aria-hidden="true" /> Ocean · FCL / LCL</span>
-          <span><Plane size={15} aria-hidden="true" /> Air</span>
-          <span><Truck size={15} aria-hidden="true" /> Road · FTL / LTL</span>
-        </div>
       </div>
+      <Rail left="Data → Reasoning → Action" mid="Ocean · Air · Road" right="Vertical AI for freight" />
     </section>
   );
 }
 
-/* ---------- Why now ---------- */
-const DRIVERS = [
-  ['The work is unstructured', 'Freight still runs on email, PDFs and spreadsheets. Traditional software never reached it.'],
-  ['AI can finally read it', 'Modern models understand messy freight documents well enough to act on them, reliably.'],
-  ['Margins demand it', 'Volatile rates and thin margins reward the teams that quote fastest and most accurately.'],
-];
-export function WhyNow() {
-  const listRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 50%'] });
-  const fill = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
-  return (
-    <section className="hp-wn hp-section" aria-labelledby="hp-wn-title">
-      <div className="hp-grid-bg" aria-hidden="true" />
-      <div className="mx-wrap hp-wn-grid">
-        <Reveal className="hp-wn-lead">
-          <Eyebrow>Why now</Eyebrow>
-          <h2 id="hp-wn-title">A trillion-dollar industry<br /><span>still runs on inboxes.</span></h2>
-          <p>Global trade depends on freight. Its most important decisions are still made in email threads. That gap is the opportunity.</p>
-        </Reveal>
-        <ol className="hp-wn-list" ref={listRef}>
-          <motion.i className="hp-wn-progress" style={{ height: fill }} aria-hidden="true" />
-          {DRIVERS.map(([t, d], i) => (
-            <motion.li key={t} initial="off" whileInView="on" viewport={{ amount: 0.9, margin: '0px 0px -15% 0px' }} variants={{ off: { opacity: 0.35 }, on: { opacity: 1 } }} transition={{ duration: 0.5 }}>
-              <motion.span className="hp-wn-n" variants={{ off: { color: 'rgba(255,90,31,0)' }, on: { color: 'rgba(255,90,31,1)' } }} transition={{ duration: 0.6 }}>0{i + 1}</motion.span>
-              <div><strong>{t}</strong><p>{d}</p></div>
-            </motion.li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Platform ---------- */
-const AGENTS = [
-  { icon: Calculator, t: 'QuoteMatiq', d: 'Pricing & quotation', live: true },
-  { icon: Workflow, t: 'Booking agent', d: 'Enquiry to confirmed booking' },
-  { icon: FileText, t: 'Document agent', d: 'B/L, invoices, customs docs' },
-  { icon: Receipt, t: 'Audit agent', d: 'Carrier invoice reconciliation' },
-];
-const STATUS = ['Reading enquiry', 'Matching lane rates', 'Adding surcharges', 'Flagging cargo-ready date', 'Draft ready for review'];
-function LiveStatus() {
+/* ---------- 05 Built for ---------- */
+const WHO = ['freight forwarders.', 'NVOCCs.', 'freight brokers.', 'pricing desks.'];
+export function BuiltFor() {
   const reduceMotion = useJourneyMotion();
   const [i, setI] = useState(0);
-  useEffect(() => { if (reduceMotion) return; const id = setInterval(() => setI(v => (v + 1) % STATUS.length), 1800); return () => clearInterval(id); }, [reduceMotion]);
-  return <span className="hp-pf-status" aria-hidden="true"><i className={i === STATUS.length - 1 ? 'ok' : ''} /><motion.b key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{STATUS[i]}</motion.b></span>;
-}
-const Pipe = () => <div className="hp-pf-pipe" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7].map(k => <i key={k} style={{ animationDelay: `${(k * 0.37) % 1.6}s` }} />)}</div>;
-export function Platform() {
+  useEffect(() => { if (reduceMotion) return; const id = setInterval(() => setI(v => (v + 1) % WHO.length), 2200); return () => clearInterval(id); }, [reduceMotion]);
   return (
-    <section className="hp-pf hp-section" aria-labelledby="hp-pf-title">
+    <section className="cx cx-who" aria-labelledby="cx-who-title">
       <div className="mx-wrap">
-        <Reveal className="hp-head hp-head-split">
-          <div><Eyebrow>The platform</Eyebrow><h2 id="hp-pf-title">One product today.<br /><span>A platform by design.</span></h2></div>
-          <p>QuoteMatiq is the first agent on a shared freight foundation. Every new workflow reuses the same data and reasoning, so each product ships faster than the last.</p>
-        </Reveal>
-        <div className="hp-pf-stack">
-          <div className="hp-pf-row">
-            <span className="hp-pf-label hp-mono">Agents</span>
-            <div className="hp-pf-agents">
-              {AGENTS.map(({ icon: Icon, t, d, live }, i) => (
-                <motion.div key={t} className={`hp-pf-agent${live ? ' is-live' : ''}`} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ delay: i * 0.08, duration: 0.6, ease }}>
-                  <Icon size={18} aria-hidden="true" /><strong>{t}</strong><span>{d}</span>
-                  {live ? <LiveStatus /> : null}
-                  <em className="hp-mono">{live ? 'Building now' : 'Roadmap'}</em>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-          <Pipe />
-          <div className="hp-pf-row"><span className="hp-pf-label hp-mono">Reasoning</span><div className="hp-pf-layer is-mid"><strong>Freight reasoning engine</strong><span>Lanes · equipment · Incoterms · charges · commercial rules</span></div></div>
-          <Pipe />
-          <div className="hp-pf-row"><span className="hp-pf-label hp-mono">Data</span><div className="hp-pf-layer"><strong>Freight data layer</strong><span>Enquiries · rate sheets · schedules · documents · history</span></div></div>
-        </div>
-        <div className="hp-trust">
-          {[[UserCheck, 'Human approval on every quote'], [Link2, 'Every figure traced to its source'], [Lock, 'Your commercial data stays yours'], [ShieldCheck, 'Built with freight operators']].map(([Icon, t]) => {
-            const I = Icon as typeof Lock;
-            return <span key={t as string}><I size={17} aria-hidden="true" />{t as string}</span>;
-          })}
+        <span className="cx-eyebrow"><i /> Chapter 05 · Who it’s for</span>
+        <h2 id="cx-who-title" className="cx-big">Built for<br />
+          <span className="cx-rot"><AnimatePresence mode="wait"><motion.span key={i} initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.55, ease }}>{WHO[i]}</motion.span></AnimatePresence></span>
+        </h2>
+        <div className="cx-who-foot">
+          <p>Any team that lives on enquiries and quotations, across ocean, air and road.</p>
+          <ul><li>Human approval on every quote</li><li>Every figure traced to source</li><li>Your data stays yours</li></ul>
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- FAQ ---------- */
-const FAQ = [
-  ['Does it replace my pricing team?', 'No. It prepares the context and the draft. Your team keeps control of rates, margins and what goes to the customer.'],
-  ['Do we need to change our systems?', 'No. QuoteMatiq starts from what you already use: emails, rate sheets and follow-ups.'],
-  ['How is our data handled?', 'Your rates and customer information are treated as confidential and used only to deliver the service.'],
-  ['How do we get started?', 'Book a walkthrough. We map your current quoting flow and show where QuoteMatiq fits.'],
-];
-export function Questions() {
-  return (
-    <section className="hp-faq hp-section" aria-labelledby="hp-faq-title">
-      <div className="mx-wrap hp-faq-grid">
-        <Reveal className="hp-head">
-          <Eyebrow>Questions</Eyebrow>
-          <h2 id="hp-faq-title">Straight answers.</h2>
-          <p>Anything else? <a className="hp-text-link" href="mailto:info@matiqlabs.com">info@matiqlabs.com</a></p>
-        </Reveal>
-        <div className="hp-faq-list">
-          {FAQ.map(([q, a], i) => (
-            <details key={q} open={i === 0}>
-              <summary><span className="hp-mono">0{i + 1}</span>{q}<Plus size={18} aria-hidden="true" /></summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Closing: two paths ---------- */
+/* ---------- 06 Closing ---------- */
 export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleMotion: () => void }) {
   return (
-    <section className="hp-cl" id="contact" aria-labelledby="hp-cl-title">
-      <div className="hp-grid-bg" aria-hidden="true" />
-      <div className="mx-wrap">
-        <Reveal className="hp-cl-head">
-          <Eyebrow>Work with us</Eyebrow>
-          <h2 id="hp-cl-title">Let’s build the future<br /><span>of freight, together.</span></h2>
-        </Reveal>
-        <div className="hp-cl-paths">
-          <Reveal><Spot className="hp-cl-path is-primary">
-            <span className="hp-mono">For freight teams</span>
-            <h3>Become a design partner.</h3>
-            <ul><li>Early access to QuoteMatiq</li><li>Shape the roadmap around your desk</li><li>Hands-on onboarding from the founders</li></ul>
-            <Link href="/demo" className="hr-btn">Request a demo<span aria-hidden="true">→</span></Link>
-          </Spot></Reveal>
-          <Reveal delay={0.1}><Spot className="hp-cl-path">
-            <span className="hp-mono">For investors</span>
-            <h3>Back the intelligence layer for freight.</h3>
-            <ul><li>Vertical AI for a trillion-dollar industry</li><li>Platform foundation, first product in market</li><li>Founded in Chennai, built for global trade</li></ul>
-            <a href="mailto:info@matiqlabs.com?subject=Investor%20enquiry" className="hp-cl-ghost">Talk to the founders <ArrowUpRight size={16} aria-hidden="true" /></a>
-          </Spot></Reveal>
+    <section className="cx-cl" id="contact" aria-labelledby="cx-cl-title">
+      <div className="cx-glow is-low" aria-hidden="true" />
+      <div className="mx-wrap cx-cl-inner">
+        <span className="cx-eyebrow"><i /> Chapter 06 · Work with us</span>
+        <h2 id="cx-cl-title" className="cx-huge">Quote at the speed<br />of freight<em>.</em></h2>
+        <div className="cx-cl-paths">
+          <Link href="/demo" className="cx-path is-primary"><span>For freight teams</span><b>Become a design partner</b><i aria-hidden="true">→</i></Link>
+          <a href="mailto:info@matiqlabs.com?subject=Investor%20enquiry" className="cx-path"><span>For investors</span><b>Talk to the founders</b><ArrowUpRight size={22} aria-hidden="true" /></a>
         </div>
       </div>
-      <div className="hp-cl-road" aria-hidden="true"><div className="hp-cl-lane" /><span className="hp-cl-box" /><span className="hp-cl-box b2" /><span className="hp-cl-box b3" /></div>
-      <footer className="mx-wrap hp-foot">
-        <div className="hp-foot-brand"><MatiqMark size={22} /><span>Matiq Labs</span><small className="hp-mono">The intelligence layer freight runs on.</small></div>
-        <nav aria-label="Footer" className="hp-foot-nav">
-          <div><span className="hp-mono">Product</span><Link href="/quotematiq">QuoteMatiq</Link><Link href="/demo">Request a demo</Link></div>
-          <div><span className="hp-mono">Company</span><Link href="/about">About</Link><Link href="/blog">Blog</Link><Link href="/contact">Contact</Link></div>
-          <div><span className="hp-mono">Legal</span><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div>
-        </nav>
-        <div className="hp-foot-bar">
-          <span className="hp-mono">© {new Date().getFullYear()} Matiq Labs · 13.08° N · 80.29° E · Chennai</span>
-          <button type="button" className="hp-motion" onClick={onToggleMotion} aria-pressed={paused}>{paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}{paused ? 'Resume motion' : 'Pause motion'}</button>
-        </div>
+      <footer className="mx-wrap cx-foot">
+        <span className="cx-foot-brand"><MatiqMark size={18} /> Matiq Labs</span>
+        <nav aria-label="Footer"><Link href="/quotematiq">QuoteMatiq</Link><Link href="/about">About</Link><Link href="/blog">Blog</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+        <span className="cx-foot-meta">© {new Date().getFullYear()} · 13.08° N · 80.29° E · Chennai
+          <button type="button" onClick={onToggleMotion} aria-pressed={paused}>{paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}{paused ? 'Resume motion' : 'Pause motion'}</button>
+        </span>
       </footer>
     </section>
   );

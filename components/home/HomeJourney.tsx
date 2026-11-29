@@ -2,9 +2,7 @@
 
 import { MotionConfig, useReducedMotion } from 'framer-motion';
 import { createContext, useContext, useState } from 'react';
-import { AgentSection } from './AgentSection';
-import { Audience, Closing, Platform, Problem, Questions, WhyNow } from './Sections';
-import { SignalSection } from './SignalSection';
+import { BuiltFor, Closing, Engine, Layer, Manifesto, Speed } from './Sections';
 import './HomeSections.css';
 
 const MotionPreference = createContext(false);
@@ -18,13 +16,11 @@ export function HomeJourney() {
     <MotionPreference.Provider value={reduceMotion}>
       <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
         <div className="hp" data-motion={reduceMotion ? 'paused' : 'on'}>
-          <Problem />
-          <SignalSection />
-          <AgentSection />
-          <Audience />
-          <WhyNow />
-          <Platform />
-          <Questions />
+          <Manifesto />
+          <Engine />
+          <Speed />
+          <Layer />
+          <BuiltFor />
           <Closing paused={paused} onToggleMotion={() => setPaused(value => !value)} />
         </div>
       </MotionConfig>
