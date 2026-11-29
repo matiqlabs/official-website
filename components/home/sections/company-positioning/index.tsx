@@ -1,7 +1,7 @@
 'use client';
 
 import { useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useJourneyMotion } from '../../HomeJourney';
 import './styles.css';
 
@@ -59,7 +59,7 @@ function Box({ P, x0, y0, w, d, z0, h, className, style, children }: { P: Proj['
   );
 }
 
-function Scene({ p }: { p: number }) {
+function Scene({ p, compact }: { p: number; compact: boolean }) {
   const f = smooth(0.16, 0.42, p);
   const theta = (lerp(-30, -4, smooth(0.1, 0.46, p)) - 14 * smooth(0.46, 1, p)) * (Math.PI / 180);
   const { P, depth, paint } = projector(theta);
@@ -83,6 +83,8 @@ function Scene({ p }: { p: number }) {
   const wa = Math.max(0, wx), wb = Math.min(w, wx + 1);
 
   const [l0x, l0y] = P(0.3, LANE_Y), [l1x, l1y] = P(w - 0.3, LANE_Y);
+  // body centre is constant (x≈621) through the whole rotation, so fixed frames stay centred
+  const viewBox = compact ? '171 26 900 622' : `0 0 ${VW} ${VH}`;
   const lift = (1 - modK) * -130;
 
   const fore = [
@@ -94,7 +96,7 @@ function Scene({ p }: { p: number }) {
   ].sort((a, b) => a.z - b.z);
 
   return (
-    <svg className="ix-svg" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your existing freight tools, the FreightMatiq intelligence layer above them, and Matiq agents on top">
+    <svg className="ix-svg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your existing freight tools, the FreightMatiq intelligence layer above them, and Matiq agents on top">
       <defs>
         <linearGradient id="ix-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2c1c13" /><stop offset="1" stopColor="#141312" /></linearGradient>
         <radialGradient id="ix-under" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="rgba(255,90,31,.32)" /><stop offset="1" stopColor="rgba(255,90,31,0)" /></radialGradient>
@@ -134,7 +136,7 @@ function Scene({ p }: { p: number }) {
       <g style={{ opacity: slabO }}>
         <polygon className="ix-slab-l" points={pts(P(0, d), P(w, d), P(w, d, -t), P(0, d, -t))} />
         <polygon className="ix-slab-r" points={pts(P(w, 0), P(w, d), P(w, d, -t), P(w, 0, -t))} />
-        <polygon points={pts(P(0, 0), P(w, 0), P(w, d), P(0, d))} fill="url(#ix-top)" />
+        <polygon points={pts(P(0, 0), P(w, 0), P(w, d), P(0, d))} fill="url(#ix-top)" stroke="url(#ix-top)" strokeWidth="10" />
       </g>
       <g>
         {Array.from({ length: w * d }, (_, n) => {
@@ -164,8 +166,8 @@ function Scene({ p }: { p: number }) {
               <line className="ix-stem" x1={mx} y1={my} x2={mx} y2={my - m.stem} />
               <path className="ix-reticle" d={`M${mx - 7} ${my - 2}v-5h5M${mx + 2} ${my - 7}h5v5M${mx + 7} ${my + 2}v5h-5M${mx - 2} ${my + 7}h-5v-5`} />
               <g transform={`translate(${mx} ${my - m.stem - 68})`}>
-                <rect className="ix-card" width="236" height="68" />
-                <rect className="ix-card-edge" width="2.5" height="68" />
+                <rect className="ix-card" width="236" height="68" rx="8" />
+                <rect className="ix-card-edge" width="3" height="68" rx="1.5" />
                 <text className="ix-status" x="14" y="20">{m.live ? '● Live' : 'Planned'}</text>
                 <text className="ix-name" x="14" y="41">{m.name}</text>
                 <text className={`ix-ev${done ? ' on' : ''}`} x="14" y="58">{learned ? 'Learned · +$85 priced in' : `${m.k} · ${m.v}`}</text>
@@ -200,6 +202,14 @@ export function CompanyPositioning() {
   const [p, setP] = useState(0);
   useMotionValueEvent(progress, 'change', v => setP(Math.round(v * 600) / 600));
   const pp = paused ? 1 : p;
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 960px)');
+    const on = () => setCompact(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   return (
     <section className="sec-positioning" id="suite" aria-labelledby="sec-suite-title">
@@ -214,7 +224,7 @@ export function CompanyPositioning() {
             </div>
           </div>
           <div className="vx-scene">
-            <Scene p={pp} />
+            <Scene p={pp} compact={compact} />
           </div>
         </div>
       </div>

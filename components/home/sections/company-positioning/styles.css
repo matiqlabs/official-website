@@ -95,8 +95,23 @@
   .mx .hp .vx-t { font-size: 1.1rem; }
   .mx .hp .vx-d { font-size: .9rem; }
   .hp .vx-foot, .hp .vx-prog { display: none; }
-  .hp .vx-scene { margin: 0 -16px 20px; }
+  .hp .vx-scene { margin: 12px 0 24px; }
   .hp .ix-legend { display: none; }
-  .hp .vx-scene .ix-svg { left: -24%; width: 140%; }
   .hp .cx-rail { display: none; }
 }
+
+/* rounded geometry */
+.hp .ix-svg polygon, .hp .ix-svg polyline, .hp .ix-svg line { stroke-linejoin: round; stroke-linecap: round; }
+.hp .ix-mod .ix-f-t { stroke: #211f1d; stroke-width: 7; }
+.hp .ix-mod.is-active .ix-f-t { stroke: #3d2216; }
+.hp .ix-mod.is-learned .ix-f-t { stroke: #15302a; }
+.hp .ix-mod .ix-f-l { stroke: #171615; stroke-width: 7; }
+.hp .ix-mod .ix-f-r { stroke: #100f0f; stroke-width: 7; }
+.hp .ix-mod .ix-edge { stroke-width: 1.6; }
+.hp .ix-tool .ix-f-t { stroke: #1c1b1a; stroke-width: 6; }
+.hp .ix-tool .ix-f-l { stroke: #141312; stroke-width: 6; }
+.hp .ix-tool .ix-f-r { stroke: #0e0d0d; stroke-width: 6; }
+.hp .ix-box .ix-f-t { stroke: #ff7a45; stroke-width: 5; } .hp .ix-box .ix-f-l { stroke: #ff5a1f; stroke-width: 5; } .hp .ix-box .ix-f-r { stroke: #c8410f; stroke-width: 5; }
+.hp .ix-slab-l { stroke: #131211; stroke-width: 10; } .hp .ix-slab-r { stroke: #0e0d0c; stroke-width: 10; }
+.hp .ix-tile { stroke-width: 1; }
+.hp .ix-plate { stroke-width: 1.2; }
