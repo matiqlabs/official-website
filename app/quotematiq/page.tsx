@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Play } from 'lucide-react';
 import copy from './content.json';
@@ -6,16 +5,13 @@ import portWallpaper from './assets/port-wallpaper.png';
 import jobOverviewStill from './assets/job-overview-video-still.jpg';
 import dashboardScreenshot from './assets/matiq-ss-8.png';
 import jobDetailScreenshot from './assets/matiq-ss-2.png';
-import quoteMatiqLogo from './assets/quotematiq-on-dark (1).png';
+import quoteMatiqLogo from './assets/quotematiq-on-dark.png';
 import { CapabilityCards } from './capability-cards';
 import { IntelligenceBento } from './intelligence-bento';
 import s from './quotematiq.module.css';
+import { pageMetadata } from '@/lib/marketing';
 
-export const metadata: Metadata = {
-  title: copy.seo.title,
-  description: copy.seo.description,
-  alternates: { canonical: '/quotematiq' },
-};
+export const metadata = pageMetadata('/quotematiq');
 
 export default function QuoteMatiqPage() {
   return <div className={s.page}>
@@ -46,7 +42,7 @@ export default function QuoteMatiqPage() {
     <section className={`${s.watch} ${s.wrap}`} id="watch" aria-labelledby="watch-title">
       <div className={s.watchIntro}><span className={s.eyebrow}>{copy.video.eyebrow}</span><h2 id="watch-title">{copy.video.title}</h2><p>{copy.video.description}</p></div>
       <video className={s.productVideo} controls preload="metadata" playsInline poster={jobOverviewStill.src} aria-label={copy.video.playLabel}>
-        <source src="/quotematiq/product-video" type="video/mp4"/>
+        <source src="/quotematiq/quotematiq-demo.mp4" type="video/mp4"/>
         {copy.video.fallback}
       </video>
     </section>

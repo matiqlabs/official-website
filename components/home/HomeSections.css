@@ -130,7 +130,7 @@
 .hp .cx-path:hover::after { transform: scaleX(1); }
 .hp .cx-path:hover > i, .hp .cx-path:hover > svg { transform: translateX(8px); }
 .hp .cx-path.is-primary b { color: var(--o); }
-.hp .cx-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; margin-top: 90px; padding: 26px 0 30px; border-top: 1px solid var(--l); font: 11px var(--mx-plex), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--m2); }
+.hp .cx-foot { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; margin-top: 90px; padding: 26px 0 30px; border-top: 1px solid var(--l); font: 11px var(--mx-plex), monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 239, 231, .55); }
 .hp .cx-foot-brand { display: inline-flex; align-items: center; gap: 10px; font: 560 15px var(--mx-sans), sans-serif; letter-spacing: -.01em; text-transform: none; color: var(--b); }
 .hp .cx-foot nav { display: flex; gap: 22px; flex-wrap: wrap; }
 .hp .cx-foot nav a { color: var(--m); transition: color .2s; }
