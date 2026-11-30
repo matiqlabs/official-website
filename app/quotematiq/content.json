@@ -1,0 +1,140 @@
+{
+  "seo": {
+    "title": "QuoteMatiq — Freight pricing from enquiry to quote | Matiq Labs",
+    "description": "QuoteMatiq brings freight enquiries, vendor rates, bid comparison and customer quotations into one pricing workspace with your team in control."
+  },
+  "navigation": {
+    "homeLabel": "Matiq Labs home",
+    "menuLabel": "Menu",
+    "closeLabel": "Close",
+    "accessibilityLabel": "Main navigation",
+    "links": [
+      {
+        "label": "QuoteMatiq",
+        "href": "/quotematiq"
+      },
+      {
+        "label": "Company",
+        "href": "/about"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      }
+    ],
+    "demoLabel": "Request a demo",
+    "demoHref": "https://calendly.com/matiqlabs/discovery-call"
+  },
+  "hero": {
+    "eyebrow": "By Matiq Labs",
+    "logoAlt": "QuoteMatiq",
+    "title": "From freight enquiry to customer quote.",
+    "description": "The agentic pricing workspace for freight forwarders and brokers. Understand requests, source rates, compare bids and prepare quotations with your team in control.",
+    "demoLabel": "Request a demo",
+    "videoLabel": "See the product",
+    "imageAlt": "QuoteMatiq dashboard showing freight jobs, pricing decisions and recent activity"
+  },
+  "video": {
+    "eyebrow": "Product walkthrough",
+    "title": "See the work in motion.",
+    "description": "Watch a real enquiry move through the pricing desk, vendor replies, bid review and customer quotation.",
+    "playLabel": "Play the QuoteMatiq product walkthrough",
+    "fallback": "Your browser does not support video playback."
+  },
+  "capabilities": {
+    "title": "It understands the work behind every quote.",
+    "description": "From the first customer email to the final quotation, QuoteMatiq understands your shipment requirements, identifies what's missing and keeps every detail connected.",
+    "cards": [
+      {
+        "eyebrow": "Understands",
+        "title": "It reads the enquiry.",
+        "description": "Reads customer emails and attachments, turning unstructured freight enquiries into structured shipment details.",
+        "imageAlt": "Incoming freight enquiry and extracted shipment details in QuoteMatiq"
+      },
+      {
+        "eyebrow": "Identifies",
+        "title": "It finds what's missing.",
+        "description": "Checks shipment requirements, identifies missing information and prepares clarification emails for your approval.",
+        "imageAlt": "Missing cargo ready date and customer clarification action in QuoteMatiq"
+      },
+      {
+        "eyebrow": "Connects",
+        "title": "It keeps everything connected.",
+        "description": "Keeps customer conversations, shipment details, vendor responses and quotations connected to the same freight job.",
+        "imageAlt": "Freight job context and quotation progress in QuoteMatiq"
+      }
+    ]
+  },
+  "desk": {
+    "eyebrow": "Inside the freight job",
+    "title": "Know what moves the quote forward.",
+    "description": "Shipment details, vendor replies, open approvals and quote progress stay together in one job view. See what is complete and what needs your team's attention next.",
+    "imageAlt": "QuoteMatiq freight job overview showing vendor replies, mail activity and quotation progress"
+  },
+  "intelligence": {
+    "title": "One enquiry. An entire team of intelligence.",
+    "description": "Specialized AI agents work together to validate shipment requirements, coordinate with vendors, interpret rates and prepare your next freight quotation.",
+    "cards": [
+      {
+        "title": "It coordinates the conversation.",
+        "description": "Connects customer enquiries, outgoing rate requests and incoming vendor replies to the same freight job."
+      },
+      {
+        "title": "Checks before quoting.",
+        "description": "Validates shipment details against your service checklists, distinguishing confirmed information, assumptions and optional fields."
+      },
+      {
+        "title": "Finds the right vendors.",
+        "description": "Identifies suitable suppliers, prepares rate requests and keeps track of their responses."
+      },
+      {
+        "title": "Compares more than prices.",
+        "description": "Compares vendor bids charge by charge, highlighting incomplete offers and identifying the lowest complete rate."
+      },
+      {
+        "title": "Your rates. Your margins. Your quote.",
+        "description": "Prepares customer quotations from validated supplier bids while keeping commercial decisions in your hands."
+      }
+    ]
+  },
+  "closing": {
+    "eyebrow": "See QuoteMatiq with your own workflow",
+    "title": "Bring us your next pricing challenge.",
+    "description": "We’ll walk through your enquiry-to-quote process and show where QuoteMatiq fits. An anonymized example enquiry is welcome.",
+    "demoLabel": "Request a demo"
+  },
+  "footer": {
+    "accessibilityLabel": "Footer",
+    "links": [
+      {
+        "label": "QuoteMatiq",
+        "href": "/quotematiq"
+      },
+      {
+        "label": "About",
+        "href": "/about"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms"
+      }
+    ],
+    "company": "Matiq Labs",
+    "copyrightSymbol": "©",
+    "location": "· 13.08° N · 80.29° E · Chennai",
+    "resumeMotion": "Resume motion",
+    "pauseMotion": "Pause motion"
+  }
+}

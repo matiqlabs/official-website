@@ -1,4 +1,70 @@
-import { Actions, Closing, ContextDiagram, FreightSignal, ProductEvidence } from '@/components/Marketing';
-import { content as c, pageMetadata } from '@/lib/marketing';
-export const metadata = pageMetadata('/quotematiq');
-export default function Product() { return <><section className="container product-hero"><span className="eyebrow">{c.P01.eyebrow}</span><div className="editorial"><h1>{c.P01.h1}</h1><div><p className="lead">{c.P01.body}</p><Actions /></div></div><ProductEvidence /></section><section className="section container editorial"><h2>{c.P02.h2}</h2><div><p className="lead">{c.P02.body}</p><ContextDiagram /></div></section><section id="workflow" className="section workflow-section"><div className="container editorial"><div><span className="eyebrow">THE WORKFLOW / ILLUSTRATIVE</span><h2>{c.P03.h2}</h2><p>{c.P03.intro}</p><p className="muted">This example explains our product direction. Supported features will be confirmed during a walkthrough.</p><div className="workflow-steps">{c.workflow.map(([title, body]) => <article key={title}><h3>{title}</h3><p>{body}</p></article>)}</div></div><FreightSignal /></div></section><section className="section container editorial"><div><span className="eyebrow">BUILT FOR YOUR TEAM</span><h2>{c.P05.h2}</h2></div><div><p className="lead">{c.P05.body}</p><ul className="audience-list"><li>Freight forwarders</li><li>Freight brokers</li><li>Pricing and commercial teams</li></ul></div></section><section className="dark-section"><div className="container editorial"><h2>{c.P06.h2}</h2><div><p className="lead">{c.P06.body}</p><ol className="onboarding"><li>Request a demo</li><li>Explore the product with our team</li><li>Discuss onboarding and commercial terms</li></ol></div></div></section><section className="section container editorial"><div><span className="eyebrow">A FEW PRACTICAL DETAILS</span><h2>Questions about QuoteMatiq.</h2></div><div className="faq">{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section><Closing product/></>; }
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import { Play } from 'lucide-react';
+import copy from './content.json';
+import portWallpaper from './assets/port-wallpaper.png';
+import jobOverviewStill from './assets/job-overview-video-still.jpg';
+import dashboardScreenshot from './assets/matiq-ss-8.png';
+import jobDetailScreenshot from './assets/matiq-ss-2.png';
+import quoteMatiqLogo from './assets/quotematiq-on-dark (1).png';
+import { CapabilityCards } from './capability-cards';
+import { IntelligenceBento } from './intelligence-bento';
+import s from './quotematiq.module.css';
+
+export const metadata: Metadata = {
+  title: copy.seo.title,
+  description: copy.seo.description,
+  alternates: { canonical: '/quotematiq' },
+};
+
+export default function QuoteMatiqPage() {
+  return <div className={s.page}>
+    <section className={`${s.hero} ${s.wrap}`} aria-labelledby="qm-title">
+      <div className={s.heroCopy}>
+        <div className={s.productIdentity}>
+          <Image src={quoteMatiqLogo} alt={copy.hero.logoAlt} width={240} height={48} priority />
+          <span className={s.eyebrow}>{copy.hero.eyebrow}</span>
+        </div>
+        <h1 id="qm-title">{copy.hero.title}</h1>
+        <p>{copy.hero.description}</p>
+        <div className={s.actions}>
+          <a className={s.primaryButton} href={copy.navigation.demoHref} target="_blank" rel="noopener noreferrer">{copy.hero.demoLabel}</a>
+          <a className={s.textButton} href="#watch"><Play size={15} aria-hidden="true"/>{copy.hero.videoLabel}</a>
+        </div>
+      </div>
+      <figure className={s.heroFigure}>
+        <div className={s.wallpaper}>
+          <Image src={portWallpaper} alt="" fill priority sizes="(max-width: 700px) 100vw, 1200px" className={s.wallpaperImage}/>
+          <div className={s.wallpaperShade}/>
+          <Image src={dashboardScreenshot} alt={copy.hero.imageAlt} priority sizes="(max-width: 700px) 100vw, 970px" className={s.fullProductScreenshot}/>
+        </div>
+      </figure>
+    </section>
+
+    <CapabilityCards/>
+
+    <section className={`${s.watch} ${s.wrap}`} id="watch" aria-labelledby="watch-title">
+      <div className={s.watchIntro}><span className={s.eyebrow}>{copy.video.eyebrow}</span><h2 id="watch-title">{copy.video.title}</h2><p>{copy.video.description}</p></div>
+      <video className={s.productVideo} controls preload="metadata" playsInline poster={jobOverviewStill.src} aria-label={copy.video.playLabel}>
+        <source src="/quotematiq/product-video" type="video/mp4"/>
+        {copy.video.fallback}
+      </video>
+    </section>
+
+    <section className={`${s.desk} ${s.wrap}`} aria-labelledby="desk-title">
+      <div className={s.deskCopy}><span className={s.eyebrow}>{copy.desk.eyebrow}</span><h2 id="desk-title">{copy.desk.title}</h2><p>{copy.desk.description}</p></div>
+      <div className={s.deskVisual}>
+        <Image src={portWallpaper} alt="" fill sizes="(max-width: 700px) 100vw, 700px" className={s.wallpaperImage}/>
+        <div className={s.wallpaperShade}/>
+        <Image src={jobDetailScreenshot} alt={copy.desk.imageAlt} sizes="(max-width: 700px) 100vw, 1060px" className={s.deskScreenshot}/>
+      </div>
+    </section>
+
+    <IntelligenceBento/>
+
+    <section className={s.closing} aria-labelledby="closing-title"><div className={`${s.wrap} ${s.closingInner}`}>
+      <div><span className={s.eyebrow}>{copy.closing.eyebrow}</span><h2 id="closing-title">{copy.closing.title}</h2><p>{copy.closing.description}</p></div>
+      <a className={s.primaryButton} href={copy.navigation.demoHref} target="_blank" rel="noopener noreferrer">{copy.closing.demoLabel}</a>
+    </div></section>
+  </div>;
+}
