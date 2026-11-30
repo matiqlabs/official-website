@@ -97,6 +97,46 @@
       }
     ]
   },
+  "homeShowcase": {
+    "eyebrow": "Our first product",
+    "title": "Freight pricing, from first email to final quote.",
+    "description": "QuoteMatiq understands the request, checks what's missing, coordinates vendors and prepares the quotation. Your team makes the commercial call.",
+    "productLabel": "Explore QuoteMatiq",
+    "demoLabel": "Request a demo",
+    "stepsLabel": "Explore the QuoteMatiq workflow",
+    "steps": [
+      {
+        "label": "Enquiry",
+        "title": "It reads the enquiry.",
+        "description": "The customer email becomes a freight job with the conversation in view.",
+        "imageAlt": "QuoteMatiq email flow connecting a customer enquiry, the pricing desk and vendor replies"
+      },
+      {
+        "label": "Requirements",
+        "title": "It checks the request.",
+        "description": "See what is confirmed, assumed or still missing before asking for rates.",
+        "imageAlt": "QuoteMatiq request check showing found, assumed and optional shipment details"
+      },
+      {
+        "label": "Vendors",
+        "title": "It coordinates vendors.",
+        "description": "Rate requests and supplier replies stay connected to the same job.",
+        "imageAlt": "QuoteMatiq vendor view tracking three supplier replies"
+      },
+      {
+        "label": "Bids",
+        "title": "It compares the bids.",
+        "description": "Find the lowest complete offer, not just the lowest number.",
+        "imageAlt": "QuoteMatiq comparison of complete and incomplete freight bids"
+      },
+      {
+        "label": "Quotation",
+        "title": "Your rates. Your margins. Your quote.",
+        "description": "Prepare the customer quotation with commercial decisions in your hands.",
+        "imageAlt": "QuoteMatiq quotation view showing a supplier bid, margin and customer quote"
+      }
+    ]
+  },
   "closing": {
     "eyebrow": "See QuoteMatiq with your own workflow",
     "title": "Bring us your next pricing challenge.",
