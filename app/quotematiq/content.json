@@ -97,6 +97,48 @@
       }
     ]
   },
+  "homeShowcase": {
+    "eyebrow": "AI agents for freight pricing",
+    "title": "From inbox enquiry to approved quote.",
+    "description": "An agentic pricing workspace that does the legwork behind every quote—reading enquiries, spotting missing details, drafting vendor RFQs, and aligning bids charge by charge. Your team makes the commercial calls and approves what goes out.",
+    "productLabel": "Explore QuoteMatiq",
+    "demoLabel": "Request a demo",
+    "videoEyebrow": "Product walkthrough",
+    "videoLabel": "Play the QuoteMatiq product walkthrough",
+    "agentsHeading": "What runs behind every quote",
+    "steps": [
+      {
+        "label": "Enquiry",
+        "title": "Understands the email and builds the job",
+        "input": "Emails & attachments",
+        "output": "Matched freight job"
+      },
+      {
+        "label": "Requirements",
+        "title": "Spots gaps and drafts the follow-up",
+        "input": "Service checklist",
+        "output": "Clarification draft"
+      },
+      {
+        "label": "Procurement",
+        "title": "Matches vendors and prepares RFQs",
+        "input": "Approved request",
+        "output": "Tracked vendor RFQs"
+      },
+      {
+        "label": "Bid review",
+        "title": "Reads replies and aligns every charge",
+        "input": "Supplier replies",
+        "output": "Side-by-side comparison"
+      },
+      {
+        "label": "Quotation",
+        "title": "Assembles the quote for your sign-off",
+        "input": "Selected bid + margin",
+        "output": "Ready-to-send quote"
+      }
+    ]
+  },
   "closing": {
     "eyebrow": "See QuoteMatiq with your own workflow",
     "title": "Bring us your next pricing challenge.",

@@ -5,23 +5,21 @@ import requirementsWallpaper from './assets/intelligence-requirements-wallpaper.
 import vendorsWallpaper from './assets/intelligence-vendors-wallpaper.png';
 import bidsWallpaper from './assets/intelligence-bids-wallpaper.png';
 import quotationWallpaper from './assets/intelligence-quotation-wallpaper.png';
-import communicationScreenshot from './assets/matiq-ss-3.png';
-import validationDetailScreenshot from './assets/matiq-ss-4.png';
-import validationOverviewScreenshot from './assets/matiq-ss-5.png';
-import vendorsScreenshot from './assets/matiq-ss-6.png';
-import bidsScreenshot from './assets/matiq-ss-7.png';
+import communicationScreenshot from './assets/intelligence-communication-ui-v2.png';
+import validationScreenshot from './assets/intelligence-requirements-ui-generated.png';
+import vendorsScreenshot from './assets/intelligence-vendors-ui-v2.png';
+import bidsScreenshot from './assets/intelligence-bids-ui-generated.png';
 import quotationScreenshot from './assets/quotation-ui-generated.png';
 import s from './quotematiq.module.css';
 
 type CardVisual = {
   wallpaper: StaticImageData;
-  interfaceImage: StaticImageData | null;
-  narrowInterfaceImage?: StaticImageData;
+  interfaceImage: StaticImageData;
 };
 
 const visuals: CardVisual[] = [
   { wallpaper: communicationWallpaper, interfaceImage: communicationScreenshot },
-  { wallpaper: requirementsWallpaper, interfaceImage: validationOverviewScreenshot, narrowInterfaceImage: validationDetailScreenshot },
+  { wallpaper: requirementsWallpaper, interfaceImage: validationScreenshot },
   { wallpaper: vendorsWallpaper, interfaceImage: vendorsScreenshot },
   { wallpaper: bidsWallpaper, interfaceImage: bidsScreenshot },
   { wallpaper: quotationWallpaper, interfaceImage: quotationScreenshot },
@@ -40,9 +38,8 @@ export function IntelligenceBento() {
           return <article className={`${s.intelligenceCard} ${index === 0 ? s.intelligenceCardWide : ''}`} key={card.title}>
             <div className={s.intelligenceVisual}>
               <Image src={visual.wallpaper} alt="" fill sizes={index === 0 ? '(max-width: 650px) 100vw, 650px' : '(max-width: 650px) 100vw, 380px'} className={s.intelligenceWallpaper}/>
-              <div className={s.intelligenceInterfaceSlot} aria-hidden={visual.interfaceImage ? undefined : true}>
-                {visual.interfaceImage && <Image src={visual.interfaceImage} alt={visual.narrowInterfaceImage ? '' : card.title} fill sizes="(max-width: 650px) 90vw, 430px" className={`${s.intelligenceInterfaceImage} ${visual.narrowInterfaceImage ? s.intelligenceInterfaceWide : ''}`}/>}
-                {visual.narrowInterfaceImage && <Image src={visual.narrowInterfaceImage} alt={card.title} fill sizes="90vw" className={`${s.intelligenceInterfaceImage} ${s.intelligenceInterfaceNarrow}`}/>}
+              <div className={s.intelligenceInterfaceSlot}>
+                <Image src={visual.interfaceImage} alt={card.title} fill sizes="(max-width: 650px) 90vw, 430px" className={s.intelligenceInterfaceImage}/>
               </div>
             </div>
             <div className={s.intelligenceBody}>
