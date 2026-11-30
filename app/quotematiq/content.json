@@ -98,42 +98,44 @@
     ]
   },
   "homeShowcase": {
-    "eyebrow": "Our first product",
-    "title": "Freight pricing, from first email to final quote.",
-    "description": "QuoteMatiq understands the request, checks what's missing, coordinates vendors and prepares the quotation. Your team makes the commercial call.",
+    "eyebrow": "AI agents for freight pricing",
+    "title": "From inbox enquiry to approved quote.",
+    "description": "An agentic pricing workspace that does the legwork behind every quote—reading enquiries, spotting missing details, drafting vendor RFQs, and aligning bids charge by charge. Your team makes the commercial calls and approves what goes out.",
     "productLabel": "Explore QuoteMatiq",
     "demoLabel": "Request a demo",
-    "stepsLabel": "Explore the QuoteMatiq workflow",
+    "videoEyebrow": "Product walkthrough",
+    "videoLabel": "Play the QuoteMatiq product walkthrough",
+    "agentsHeading": "What runs behind every quote",
     "steps": [
       {
         "label": "Enquiry",
-        "title": "It reads the enquiry.",
-        "description": "The customer email becomes a freight job with the conversation in view.",
-        "imageAlt": "QuoteMatiq email flow connecting a customer enquiry, the pricing desk and vendor replies"
+        "title": "Understands the email and builds the job",
+        "input": "Emails & attachments",
+        "output": "Matched freight job"
       },
       {
         "label": "Requirements",
-        "title": "It checks the request.",
-        "description": "See what is confirmed, assumed or still missing before asking for rates.",
-        "imageAlt": "QuoteMatiq request check showing found, assumed and optional shipment details"
+        "title": "Spots gaps and drafts the follow-up",
+        "input": "Service checklist",
+        "output": "Clarification draft"
       },
       {
-        "label": "Vendors",
-        "title": "It coordinates vendors.",
-        "description": "Rate requests and supplier replies stay connected to the same job.",
-        "imageAlt": "QuoteMatiq vendor view tracking three supplier replies"
+        "label": "Procurement",
+        "title": "Matches vendors and prepares RFQs",
+        "input": "Approved request",
+        "output": "Tracked vendor RFQs"
       },
       {
-        "label": "Bids",
-        "title": "It compares the bids.",
-        "description": "Find the lowest complete offer, not just the lowest number.",
-        "imageAlt": "QuoteMatiq comparison of complete and incomplete freight bids"
+        "label": "Bid review",
+        "title": "Reads replies and aligns every charge",
+        "input": "Supplier replies",
+        "output": "Side-by-side comparison"
       },
       {
         "label": "Quotation",
-        "title": "Your rates. Your margins. Your quote.",
-        "description": "Prepare the customer quotation with commercial decisions in your hands.",
-        "imageAlt": "QuoteMatiq quotation view showing a supplier bid, margin and customer quote"
+        "title": "Assembles the quote for your sign-off",
+        "input": "Selected bid + margin",
+        "output": "Ready-to-send quote"
       }
     ]
   },
