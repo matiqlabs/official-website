@@ -146,3 +146,25 @@
 .mx .pg-legal h2:first-child { margin-top: 0; }
 .mx .pg-legal p { font-size: 1.02rem; line-height: 1.7; color: rgba(243, 239, 231, .74); }
 .pg-legal a { color: var(--b); border-bottom: 1px solid var(--o); }
+
+/* demo */
+.pg-hero.pg-hero-tight { padding-bottom: 56px; }
+.pg-sec.pg-sec-flush { padding-top: 0; border-top: 0; }
+.pg-steps { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.pg-steps li { position: relative; display: grid; gap: 4px; padding-left: 40px; counter-increment: step; }
+.pg-steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 2px; font: 12px var(--mx-plex), monospace; letter-spacing: .08em; color: var(--o); }
+.pg-steps strong { font-weight: 540; color: var(--b); }
+.pg-steps span { font-size: .92rem; line-height: 1.5; color: var(--m); }
+.pg-checks { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.pg-checks li { position: relative; padding-left: 26px; font-size: .95rem; line-height: 1.45; color: rgba(243, 239, 231, .8); }
+.pg-checks li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 10px; height: 6px; border-left: 2px solid var(--o); border-bottom: 2px solid var(--o); transform: rotate(-45deg); }
+.pg-book { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--b); transition: border-color .2s, transform .2s; }
+.pg-book:hover { border-color: rgba(255, 90, 31, .5); transform: translateY(-2px); }
+.pg-book span { display: grid; gap: 4px; font-size: .92rem; color: var(--m); }
+.pg-book strong { font-weight: 540; font-size: 1.05rem; color: var(--b); }
+.pg-book svg { flex: none; color: var(--o); }
+.pg-done { display: grid; gap: 14px; justify-items: start; padding: 20px 4px; }
+.pg-done-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 90, 31, .14); color: var(--o); font-size: 20px; }
+.mx .pg-done h2 { font-weight: 560; font-size: 1.8rem; letter-spacing: -.03em; }
+.mx .pg-done p { max-width: 34rem; font-size: 1.02rem; line-height: 1.6; }
+.pg-done button { background: none; border: 0; border-bottom: 1px solid var(--l2); padding: 0 0 3px; font: inherit; cursor: pointer; }

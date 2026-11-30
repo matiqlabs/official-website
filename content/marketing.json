@@ -42,8 +42,30 @@
     "body": "Run a pricing desk, building in logistics or interested in backing what we’re doing? Every message goes straight to the two founders, and we reply within one business day."
   },
   "demo": {
-    "title": "See QuoteMatiq in action.",
-    "body": "Tell us a little about your freight pricing team. We’ll get in touch to arrange a product walkthrough and discuss whether QuoteMatiq is a fit for your workflow."
+    "title_lead": "See QuoteMatiq",
+    "title_accent": "on enquiries like yours.",
+    "body": "A short, live walkthrough with one of the founders. Tell us how your pricing desk works today, and we’ll show you how QuoteMatiq would handle the same kind of work.",
+    "steps": [
+      [
+        "You tell us about your desk",
+        "A few details about your team, the freight you quote and where the work slows down."
+      ],
+      [
+        "We set up a time",
+        "A founder replies within one business day to agree a slot that suits you."
+      ],
+      [
+        "We walk through it live",
+        "We run QuoteMatiq on realistic examples from your world, and you can bring a real, anonymised enquiry."
+      ]
+    ],
+    "covers": [
+      "How an incoming enquiry becomes a structured freight job",
+      "Chasing missing shipment details without the back-and-forth",
+      "Requesting vendor rates and comparing bids side by side",
+      "Turning the chosen bid into a customer quotation",
+      "How it would fit the tools your team already uses"
+    ]
   },
   "seo": {
     "/": {
@@ -59,8 +81,8 @@
       "description": "Matiq Labs is a Chennai-based vertical AI company building the software freight forwarding will run on. Read our vision and meet founders Indresh and Haryshwa Ganesh."
     },
     "/demo": {
-      "title": "Request a QuoteMatiq Demo — Matiq Labs",
-      "description": "See QuoteMatiq in action and discuss how it could fit your freight pricing team's workflow."
+      "title": "Book a QuoteMatiq Demo — Matiq Labs",
+      "description": "Book a live QuoteMatiq walkthrough with the Matiq Labs founders and see how AI can take freight enquiries from inbox to customer quote for your pricing team."
     },
     "/contact": {
       "title": "Contact Matiq Labs — Talk to the Founders",
