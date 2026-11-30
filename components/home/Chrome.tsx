@@ -7,7 +7,6 @@ import { MatiqLogo } from '@/components/Logo';
 import { useHomeMotion } from './HomeMotion';
 import { PortBackground } from './PortBackground';
 
-const ease = [0.2, 0.8, 0.2, 1] as const;
 
 export function HomeNav() {
   const { scrollY } = useScroll();
@@ -16,7 +15,7 @@ export function HomeNav() {
   useMotionValueEvent(scrollY, 'change', v => setSolid(v > 40));
   return (
     <header className={`mx-nav${solid ? ' is-solid' : ''}${open ? ' is-open' : ''}`}>
-      <Link href="/" aria-label="Matiq Labs home" className="mx-logo">
+      <Link href="/" aria-label="matiqlabs, Matiq Labs home" className="mx-logo">
         <MatiqLogo />
       </Link>
       <button className="mx-menu" aria-expanded={open} aria-controls="mx-links" onClick={() => setOpen(!open)}>
@@ -72,17 +71,17 @@ export function Hero() {
       <div className="hr-grade" />
       <motion.div className="hr-inner mx-wrap" style={{ y: copyY }}>
         <h1 id="hr-title" className="hr-title">
-          <span className="hr-line"><span className="l1">The intelligence layer</span></span>
+          <span className="hr-line"><span className="l1">The intelligence layer</span></span>{' '}
           <span className="hr-line"><span className="l2">freight runs on<em>.</em></span></span>
         </h1>
         <div className="hr-foot">
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.05, duration: 0.8, ease }}>
+          <p className="hr-in">
             We build agentic AI for the businesses behind global trade, bringing intelligence to how freight is priced, quoted and moved.
-          </motion.p>
-          <motion.div className="hr-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.8, ease }}>
+          </p>
+          <div className="hr-actions hr-in d2">
             <Link href="/demo" className="hr-btn">Request a demo<span aria-hidden="true">→</span></Link>
             <a href="#quotematiq" className="hr-ghost">Meet QuoteMatiq</a>
-          </motion.div>
+          </div>
         </div>
       </motion.div>
     </section>

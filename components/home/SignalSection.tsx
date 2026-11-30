@@ -73,8 +73,8 @@ export function SignalSection() {
       <div className="mx-wrap sig-inner">
         <div className="sig-eyebrow"><span className="sig-rule" /> Intelligence starts with understanding <span className="sig-eyebrow-end">Built around freight</span></div>
         <div className="sig-intro">
-          <h2 id="sig-title">Before freight moves,<br />information has to <span>connect.</span></h2>
-          <p>The enquiry is in your inbox. The rates are in a spreadsheet. The missing detail is in a follow-up.<br /><strong>Bring the whole shipment into view.</strong></p>
+          <h2 id="sig-title">Before freight moves, <br />information has to <span>connect.</span></h2>
+          <p>The enquiry is in your inbox. The rates are in a spreadsheet. The missing detail is in a follow-up. <br /><strong>Bring the whole shipment into view.</strong></p>
         </div>
 
         <div className="sig-workspace">
@@ -101,7 +101,7 @@ export function SignalSection() {
                 <path key={source} d={source === 0 ? 'M0 90H30Q42 90 42 102V178Q42 190 54 190H180' : source === 1 ? 'M0 190H180' : 'M0 290H30Q42 290 42 278V202Q42 190 54 190H180'} className="sig-wire-active" pathLength="1" />
               </svg>
               <div className="sig-engine-core"><MatiqMark size={36} /></div>
-              <span className="sig-engine-label">Read<br />Connect<br />Understand</span>
+              <span className="sig-engine-label">Read <br />Connect <br />Understand</span>
             </div>
 
             <div className="sig-output">

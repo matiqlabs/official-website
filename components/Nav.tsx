@@ -32,7 +32,7 @@ export function Nav() {
       }
     }}>
       <div className="container nav-inner">
-        <Link href="/" aria-label="Matiq Labs home" onClick={() => setOpen(false)}>
+        <Link href="/" aria-label="matiqlabs, Matiq Labs home" onClick={() => setOpen(false)}>
           <MatiqLogo className={dark ? '' : 'on-light'} />
         </Link>
         <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>

@@ -207,7 +207,7 @@ export function Layer() {
       <div className="cx-layer-grade" aria-hidden="true" />
       <div className="mx-wrap cx-layer-inner">
         <span className="cx-eyebrow"><i /> The platform</span>
-        <h2 id="cx-layer-title" className="cx-big">One intelligence layer.<br /><span>Every freight decision.</span></h2>
+        <h2 id="cx-layer-title" className="cx-big">One intelligence layer. <br /><span>Every freight decision.</span></h2>
         <p className="cx-lead">QuoteMatiq is the first agent. Each one after it runs on the same freight data and reasoning, so the platform compounds.</p>
         <div className="cx-products">
           {PRODUCTS.map(([n, d, s], i) => (
@@ -231,7 +231,7 @@ export function BuiltFor() {
     <section className="cx cx-who" aria-labelledby="cx-who-title">
       <div className="mx-wrap">
         <span className="cx-eyebrow"><i /> Who it’s for</span>
-        <h2 id="cx-who-title" className="cx-big">Built for<br />
+        <h2 id="cx-who-title" className="cx-big">Built for <br />
           <span className="cx-rot"><AnimatePresence mode="wait"><motion.span key={i} initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.55, ease }}>{WHO[i]}</motion.span></AnimatePresence></span>
         </h2>
         <div className="cx-who-foot">
@@ -250,7 +250,7 @@ export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleM
       <div className="cx-glow is-low" aria-hidden="true" />
       <div className="mx-wrap cx-cl-inner">
         <p className="cx-cl-kicker">Book a walkthrough</p>
-        <h2 id="cx-cl-title" className="cx-huge">Bring us a<br />freight enquiry<em>.</em></h2>
+        <h2 id="cx-cl-title" className="cx-huge">Bring us a <br />freight enquiry<em>.</em></h2>
         <p className="cx-cl-lead">
           Pick one that took a few emails to untangle. We’ll walk through how QuoteMatiq reads the request, surfaces what’s missing and compares supplier offers before your team makes the final call.
         </p>

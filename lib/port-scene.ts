@@ -447,8 +447,10 @@ function ribbon(curve: THREE.Curve<THREE.Vector3>, width: number, segs: number, 
 /* ================================================================== mount */
 export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): PortScene {
   const r = rng(20260501);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  // Phones and low-core devices get a lighter render: lower pixel ratio, no MSAA, smaller shadow map.
+  const lite = window.innerWidth < 820 || (navigator.hardwareConcurrency || 8) <= 4;
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'high-performance' });
+  let dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -478,7 +480,7 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
   sun.target = sunTarget;
   sun.position.copy(sunTarget.position).addScaledVector(SUN, 1600);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -760, right: 760, top: 520, bottom: -520, near: 100, far: 3400 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.6;

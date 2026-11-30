@@ -55,7 +55,7 @@ export function AgentSection() {
     <section className="hp-product hp-section" id="quotematiq" aria-labelledby="hp-product-title" ref={ref}>
       <div className="mx-wrap">
         <Reveal className="hp-product-heading">
-          <div><Eyebrow>Our first product</Eyebrow><h2 id="hp-product-title">Good context.<br /><span>A better starting point.</span></h2></div>
+          <div><Eyebrow>Our first product</Eyebrow><h2 id="hp-product-title">Good context. <br /><span>A better starting point.</span></h2></div>
           <div className="hp-product-summary"><span className="hp-product-name"><MatiqMark size={23} /> QuoteMatiq</span><p>An AI-native pricing and quotation workspace, being built for freight forwarders and brokers.</p><Link className="hp-text-link" href="/quotematiq">Explore the product</Link></div>
         </Reveal>
         <div className="hp-product-layout">
