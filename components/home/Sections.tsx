@@ -19,21 +19,36 @@ function Tag({ title, meta, status, style }: { title: string; meta: string; stat
 }
 
 /* ---------- 01 Manifesto: words light up on scroll ---------- */
-const MANIFESTO = 'Freight moves the world. Yet every quote is still built by hand, across inboxes, spreadsheets and calls. We are building the intelligence that does the work.';
-function Word({ w, i, n, p }: { w: string; i: number; n: number; p: MotionValue<number> }) {
-  const o = useTransform(p, [i / n, (i + 1) / n], [0.14, 1]);
-  const hot = /intelligence|hand,/.test(w);
-  return <motion.span style={{ opacity: o }} className={hot ? 'hot' : ''}>{w} </motion.span>;
+const MANIFESTO_LINES: { w: string; hot?: boolean }[][] = [
+  'The|modern forwarder*|doesn’t run on harder work.', 'It runs on an|unfair advantage.*',
+].map(line => line.split('|').flatMap(seg => { const hot = seg.endsWith('*'); return seg.replace('*', '').split(' ').map(w => ({ w, hot })); }));
+const MANIFESTO_TOTAL = MANIFESTO_LINES.reduce((n, l) => n + l.length, 0);
+
+function Word({ w, hot = false, i, n, p }: { w: string; hot?: boolean; i: number; n: number; p: MotionValue<number> }) {
+  const o = useTransform(p, [i / n, (i + 1) / n], [0.12, 1]);
+  return <motion.span style={{ opacity: o }} className={hot ? 'hot' : undefined}>{w} </motion.span>;
 }
+
 export function Manifesto() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] });
-  const words = MANIFESTO.split(' ');
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 45%'] });
+  let k = 0;
   return (
-    <section className="cx cx-man" aria-label="What we do">
+    <section className="cx cx-man" aria-label="Why Matiq Labs exists">
+      <div className="cx-man-fade" aria-hidden="true" />
       <div className="mx-wrap">
-        <span className="cx-eyebrow"><i /> The work</span>
-        <p className="cx-man-text" ref={ref}>{words.map((w, i) => <Word key={i} w={w} i={i} n={words.length} p={scrollYProgress} />)}</p>
+        <span className="cx-eyebrow is-plain">Why we exist</span>
+        <p className="cx-man-text" ref={ref}>
+          {MANIFESTO_LINES.map((line, li) => <span key={li} className="cx-man-line">{line.map(({ w, hot }) => { const i = k++; return <Word key={i} w={w} hot={hot} i={i} n={MANIFESTO_TOTAL} p={scrollYProgress} />; })}</span>)}
+        </p>
+        <div className="cx-man-foot">
+          <p>Pricing, operations and finance still run on scattered tools. We’re building <strong>the one intelligence layer</strong> beneath them all.</p>
+          <ul aria-label="What the layer does">
+            <li><span>01</span>Faster, sharper quotes</li>
+            <li><span>02</span>Margin protected, quote to invoice</li>
+            <li><span>03</span>The final call stays yours</li>
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -192,7 +207,7 @@ export function Layer() {
       <div className="cx-layer-grade" aria-hidden="true" />
       <div className="mx-wrap cx-layer-inner">
         <span className="cx-eyebrow"><i /> The platform</span>
-        <h2 id="cx-layer-title" className="cx-big">One intelligence layer.<br /><span>Every freight decision.</span></h2>
+        <h2 id="cx-layer-title" className="cx-big">One intelligence layer. <br /><span>Every freight decision.</span></h2>
         <p className="cx-lead">QuoteMatiq is the first agent. Each one after it runs on the same freight data and reasoning, so the platform compounds.</p>
         <div className="cx-products">
           {PRODUCTS.map(([n, d, s], i) => (
@@ -216,7 +231,7 @@ export function BuiltFor() {
     <section className="cx cx-who" aria-labelledby="cx-who-title">
       <div className="mx-wrap">
         <span className="cx-eyebrow"><i /> Who it’s for</span>
-        <h2 id="cx-who-title" className="cx-big">Built for<br />
+        <h2 id="cx-who-title" className="cx-big">Built for <br />
           <span className="cx-rot"><AnimatePresence mode="wait"><motion.span key={i} initial={{ y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-100%', opacity: 0 }} transition={{ duration: 0.55, ease }}>{WHO[i]}</motion.span></AnimatePresence></span>
         </h2>
         <div className="cx-who-foot">
@@ -234,17 +249,29 @@ export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleM
     <section className="cx-cl" id="contact" aria-labelledby="cx-cl-title">
       <div className="cx-glow is-low" aria-hidden="true" />
       <div className="mx-wrap cx-cl-inner">
-        <span className="cx-eyebrow"><i /> Work with us</span>
-        <h2 id="cx-cl-title" className="cx-huge">Quote at the speed<br />of freight<em>.</em></h2>
-        <div className="cx-cl-paths">
-          <Link href="/demo" className="cx-path is-primary"><span>For freight teams</span><b>Become a design partner</b><i aria-hidden="true">→</i></Link>
-          <a href="mailto:info@matiqlabs.com?subject=Investor%20enquiry" className="cx-path"><span>For investors</span><b>Talk to the founders</b><ArrowUpRight size={22} aria-hidden="true" /></a>
+        <p className="cx-cl-kicker">Book a walkthrough</p>
+        <h2 id="cx-cl-title" className="cx-huge">Bring us a <br />freight enquiry<em>.</em></h2>
+        <p className="cx-cl-lead">
+          Pick one that took a few emails to untangle. We’ll walk through how QuoteMatiq reads the request, surfaces what’s missing and compares supplier offers before your team makes the final call.
+        </p>
+        <div className="cx-cl-actions">
+          <Link href="/demo" className="cx-demo-cta">
+            <span>Request a demo</span>
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </div>
       <footer className="mx-wrap cx-foot">
-        <span className="cx-foot-brand"><MatiqMark size={18} /> Matiq Labs</span>
-        <nav aria-label="Footer"><Link href="/quotematiq">QuoteMatiq</Link><Link href="/about">About</Link><Link href="/blog">Blog</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
-        <span className="cx-foot-meta">© {new Date().getFullYear()} · 13.08° N · 80.29° E · Chennai
+        <div className="cx-foot-left">
+          <span className="cx-foot-brand"><MatiqMark size={18} /> Matiq Labs</span>
+          <span className="cx-foot-tagline">Agentic AI for freight forwarders.</span>
+        </div>
+        <nav aria-label="Footer">
+          <Link href="/quotematiq">QuoteMatiq</Link>
+          <Link href="/about">Company</Link>
+          <Link href="/contact">Contact</Link>
+        </nav>
+        <span className="cx-foot-meta">© 2026 Matiq Labs
           <button type="button" onClick={onToggleMotion} aria-pressed={paused}>{paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}{paused ? 'Resume motion' : 'Pause motion'}</button>
         </span>
       </footer>

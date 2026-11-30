@@ -37,7 +37,14 @@ export function PortBackground() {
         el.dataset.on = a.visible ? '1' : '0';
       }
     };
-    import('@/lib/port-scene').then(({ mountPortScene }) => {
+    // Build the heavy WebGL scene only once the page has loaded and the main thread is idle,
+    // so it never competes with first paint or hydration. The canvas fades in when ready.
+    let idle = 0;
+    const start = () => {
+      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+      idle = ric(mount, { timeout: 2500 });
+    };
+    const mount = () => import('@/lib/port-scene').then(({ mountPortScene }) => {
       if (disposed || !host.current) return;
       try {
         scene = mountPortScene(host.current, { still, onFrame, onReady: () => setReady(true) });
@@ -47,7 +54,12 @@ export function PortBackground() {
         console.warn('Port scene unavailable, keeping the static backdrop.', err);
       }
     });
-    return () => { disposed = true; sceneRef.current = undefined; scene?.dispose(); };
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+    return () => {
+      disposed = true; sceneRef.current = undefined; scene?.dispose();
+      window.removeEventListener('load', start);
+      if (idle) (window.cancelIdleCallback ?? window.clearTimeout)(idle);
+    };
   }, []);
 
   return (

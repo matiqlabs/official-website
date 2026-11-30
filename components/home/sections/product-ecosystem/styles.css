@@ -1,3 +1,14 @@
 .hp .sec-ecosystem {
   border-top: 1px solid var(--l);
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 72px 0 88px;
+}
+
+.hp .sec-ecosystem-kicker {
+  margin: 0 0 20px;
+  font: 500 12px/1 var(--mx-plex), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--o);
 }

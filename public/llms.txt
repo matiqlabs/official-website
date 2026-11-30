@@ -1,0 +1,29 @@
+# Matiq Labs
+
+> Matiq Labs is a vertical AI software company founded in May 2026 in Chennai, India. We build AI-native software for the logistics and freight forwarding industry, starting with freight pricing and quotation management. Website: https://www.matiqlabs.com
+
+Not to be confused with other organisations using a similar name: Matiq Labs (matiqlabs.com) is a B2B software company focused on freight and logistics.
+
+## Product
+
+- [QuoteMatiq](https://www.matiqlabs.com/quotematiq): An AI-native freight pricing and quotation workspace for freight forwarders and brokers. It helps pricing and commercial teams manage freight enquiries, work with shipment information and prepare quotations, with people retaining control over commercial decisions. Sold as subscription software.
+
+## Company
+
+- [About Matiq Labs](https://www.matiqlabs.com/about): Why we started, what we are building and where we are headed.
+- [Request a demo](https://www.matiqlabs.com/demo): See QuoteMatiq and discuss your freight pricing workflow.
+- [Contact](https://www.matiqlabs.com/contact): Product enquiries, partnerships and other questions. Email: info@matiqlabs.com
+
+## Founders
+
+- Indresh, Co-founder (engineering, product & customers): https://www.linkedin.com/in/indreshmr/
+- Haryshwa Ganesh, Co-founder (engineering, AI & system architecture): https://www.linkedin.com/in/haryshwa-ganesh/
+
+Both founders are engineers who studied computer science at SRM Institute of Science and Technology, Chennai.
+
+## Key facts
+
+- Industry: Logistics and freight forwarding software (vertical AI, B2B SaaS)
+- Headquarters: Chennai, India; building for a global market
+- Founded: May 2026
+- Customers: Freight forwarders, freight brokers, and their pricing and commercial teams

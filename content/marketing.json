@@ -1,156 +1,70 @@
 {
-  "H01": {},
+  "company": {
+    "h1_lead": "Freight moves the world.",
+    "h1_accent": "We’re building the software it thinks with.",
+    "intro": "Matiq Labs is a vertical AI company based in Chennai, India. We believe every freight business will soon run on software that understands its work as deeply as its best people do. We’re here to build it.",
+    "beliefs": [
+      [
+        "Freight is a business of decisions.",
+        "Every shipment is a chain of judgement calls on price, capacity, timing and risk, made by people switching between tools that were never built to talk to each other."
+      ],
+      [
+        "AI can finally read the work.",
+        "Emails, rate sheets, documents and messages are the raw material of freight. Modern AI can understand them, so for the first time software can meet the work where it actually happens."
+      ],
+      [
+        "Vertical software compounds.",
+        "A generic tool doesn’t know what a lane, a surcharge or a free-time clause means. Software built for freight from the ground up gets sharper with every shipment it touches."
+      ]
+    ],
+    "vision": [
+      "Our long-term goal is a single system that connects the whole freight business, from the first enquiry to the final invoice, and remembers what every past shipment taught it. No more re-keying the same shipment into five tools, no more decisions made without the full picture.",
+      "We’re getting there one well-understood problem at a time, solving each properly before moving to the next, and building for freight teams everywhere from our base in Chennai."
+    ],
+    "first_product": "Our first product, QuoteMatiq, starts with freight pricing."
+  },
   "philosophy": [
     [
-      "Vertical by design",
-      "Freight pricing has its own language, data and decision-making patterns. We build around those realities from the start."
+      "Go deep before going wide",
+      "We solve one workflow properly, in production, before we touch the next one."
     ],
     [
-      "Intelligence in the workflow",
-      "AI should make freight information more useful at the point where a decision is made."
+      "Build with the people who do the work",
+      "We ship early to real freight teams and let their day-to-day, not our assumptions, decide what comes next."
     ],
     [
-      "Human expertise at the centre",
-      "We design our products to support the judgement of freight professionals, with people retaining control over important commercial decisions."
+      "No handoffs between customer and product",
+      "The people talking to freight forwarders are the same people building the product. What we hear on Monday can ship by Friday."
     ]
   ],
-  "faq": [
-    [
-      "What is QuoteMatiq?",
-      "QuoteMatiq is an AI-native freight pricing and quotation workspace being developed for freight forwarders and brokers."
-    ],
-    [
-      "Who is it designed for?",
-      "Pricing and commercial teams that manage freight enquiries, work with shipment information and prepare quotations for customers."
-    ],
-    [
-      "Does QuoteMatiq replace our pricing team?",
-      "No. Our product direction is to help freight professionals work with relevant information and retain control of commercial decisions."
-    ],
-    [
-      "Can I use QuoteMatiq with my existing systems?",
-      "Contact us to discuss the systems and data sources you use. We'll explain the integrations and workflows supported by the current product."
-    ],
-    [
-      "How is QuoteMatiq priced?",
-      "QuoteMatiq is being developed as subscription software. Contact us for current availability and commercial details."
-    ],
-    [
-      "How can I see it?",
-      "Request a demo and tell us a little about your freight pricing workflow."
-    ]
-  ],
-  "company": {
-    "intro": "Matiq Labs is a vertical AI software company founded in May 2026 in Chennai, India. We build products for the logistics and freight forwarding industry, starting with freight pricing and quotation management.",
-    "story": [
-      "Behind the movement of freight is a series of information-intensive decisions. Customer requests need to be understood, shipment details clarified, rates reviewed and quotations prepared. The software supporting those decisions should understand the domain as well as the workflow.",
-      "We started Matiq Labs to build software around that idea. Our focus is on a reusable product that can support freight businesses as they grow, rather than building a separate system for every customer."
-    ],
-    "building": "Our first product, QuoteMatiq, is an AI-native freight pricing and quotation platform. We're developing it alongside industry conversations and early customer feedback, with the aim of making freight information more useful to the teams making pricing decisions.",
-    "direction": "We believe that the next generation of logistics software will combine industry-specific data, intelligent reasoning and workflows that help people take action. Our ambition is to build that intelligence layer, one well-understood problem at a time."
+  "contact": {
+    "title": "Let’s talk freight software.",
+    "body": "Run a pricing desk, building in logistics or interested in backing what we’re doing? Every message goes straight to the two founders, and we reply within one business day."
+  },
+  "demo": {
+    "title": "See QuoteMatiq in action.",
+    "body": "Tell us a little about your freight pricing team. We’ll get in touch to arrange a product walkthrough and discuss whether QuoteMatiq is a fit for your workflow."
   },
   "seo": {
     "/": {
-      "title": "Matiq Labs \u2014 Vertical AI for Logistics & Freight Forwarding",
+      "title": "Matiq Labs — Vertical AI for Logistics & Freight Forwarding",
       "description": "Matiq Labs builds AI-native software for logistics and freight forwarding. Explore QuoteMatiq, our freight pricing and quotation platform."
     },
     "/quotematiq": {
-      "title": "QuoteMatiq \u2014 AI Freight Pricing & Quotation Software",
-      "description": "Meet QuoteMatiq, an AI-native workspace for freight forwarders and brokers to manage enquiries and support pricing and quotation workflows."
+      "title": "QuoteMatiq — Freight pricing from enquiry to quote | Matiq Labs",
+      "description": "QuoteMatiq brings freight enquiries, vendor rates, bid comparison and customer quotations into one pricing workspace with your team in control."
     },
     "/about": {
-      "title": "About Matiq Labs \u2014 Building Vertical AI for Logistics",
-      "description": "Learn why Matiq Labs is building AI-native software for the logistics and freight forwarding industry, starting with QuoteMatiq."
+      "title": "About Matiq Labs — Our Vision & Founders | Vertical AI for Freight",
+      "description": "Matiq Labs is a Chennai-based vertical AI company building the software freight forwarding will run on. Read our vision and meet founders Indresh and Haryshwa Ganesh."
     },
     "/demo": {
-      "title": "Request a QuoteMatiq Demo \u2014 Matiq Labs",
+      "title": "Request a QuoteMatiq Demo — Matiq Labs",
       "description": "See QuoteMatiq in action and discuss how it could fit your freight pricing team's workflow."
     },
     "/contact": {
-      "title": "Contact Matiq Labs",
-      "description": "Contact Matiq Labs for QuoteMatiq product enquiries, partnerships and other questions."
+      "title": "Contact Matiq Labs — Talk to the Founders",
+      "description": "Contact Matiq Labs about product demos, partnerships, careers or investment. Every message goes straight to the founders, and we reply within one business day."
     }
-  },
-  "H02": {
-    "eyebrow": "VERTICAL AI FOR LOGISTICS",
-    "h1": "Building the intelligence layer for global logistics.",
-    "body": "We build AI-native software that combines domain intelligence, operational data and agentic workflows for the logistics and freight forwarding industry.",
-    "supporting_line": "Our first product: QuoteMatiq, built for freight pricing teams.",
-    "title_lead": "Building the intelligence layer",
-    "title_accent": "for global logistics."
-  },
-  "H03": {
-    "eyebrow": "THE OPPORTUNITY",
-    "h2": "Freight runs on information. Too much of it is scattered.",
-    "body": "Behind every freight quotation are customer enquiries, shipment details, rate sources and commercial decisions. When that information lives across inboxes, documents and spreadsheets, pricing teams spend time assembling context before they can price the freight.",
-    "supporting_statement": "We believe AI-native software should understand the context of the work, not just digitise the steps."
-  },
-  "H04": {
-    "eyebrow": "OUR PRODUCT / 01",
-    "h2": "The AI-native freight pricing and quotation platform.",
-    "body": "QuoteMatiq is an intelligent workspace for freight pricing teams. It brings customer enquiries, freight information and quotation workflows together, so teams can spend less time finding information and more time making pricing decisions."
-  },
-  "H05": {
-    "h2": "Built around freight. Not adapted to it."
-  },
-  "H06": {
-    "eyebrow": "THE COMPANY",
-    "h2": "Building for the businesses that move the world.",
-    "body": "Founded in Chennai in May 2026, Matiq Labs is a product company focused on the future of freight and logistics software. We are building QuoteMatiq through conversations with freight professionals and a practical understanding of pricing workflows."
-  },
-  "H07": {
-    "h2": "See QuoteMatiq in your pricing workflow.",
-    "body": "If your team handles freight enquiries and prepares customer quotations, we'd like to show you what we're building."
-  },
-  "P01": {
-    "eyebrow": "QUOTEMATIQ / FREIGHT PRICING INTELLIGENCE",
-    "h1": "From freight enquiry to quote. Intelligently.",
-    "body": "An AI-native workspace for freight forwarders and brokers to manage customer enquiries, understand freight information and prepare quotations with the context their pricing teams need."
-  },
-  "P02": {
-    "h2": "The work behind every quote.",
-    "body": "A freight enquiry is rarely just a set of fields. Relevant shipment details can be spread across email threads and attachments. Rate information may sit in separate files or systems, and missing details often require clarification. The pricing desk needs to make sense of it all before it can respond."
-  },
-  "P03": {
-    "h2": "A clearer path from enquiry to quotation.",
-    "intro": "QuoteMatiq is designed around the everyday work of freight pricing teams."
-  },
-  "P04": {
-    "h2": "Intelligence where freight pricing happens."
-  },
-  "P05": {
-    "h2": "Built for the freight pricing desk.",
-    "body": "QuoteMatiq is being built for freight forwarders and brokers whose pricing work involves customer enquiries, rate information and recurring quotation decisions."
-  },
-  "P06": {
-    "h2": "Software built for ongoing pricing work.",
-    "body": "QuoteMatiq is being developed as a B2B subscription software product. We work with early teams to understand their quotation workflow and evaluate product fit."
-  },
-  "P07": {},
-  "P08": {
-    "h2": "Bring your next freight enquiry into focus.",
-    "body": "See how QuoteMatiq approaches the pricing workflow and discuss whether it is a fit for your team."
-  },
-  "workflow": [
-    [
-      "Bring enquiries into context",
-      "Start with the freight request and the information it contains."
-    ],
-    [
-      "Understand the shipment",
-      "Identify the origin, destination, equipment and details that need clarification."
-    ],
-    [
-      "Ready for pricing review",
-      "Organise the enquiry for the pricing team to take the next step."
-    ]
-  ],
-  "demo": {
-    "title": "See QuoteMatiq in action.",
-    "body": "Tell us a little about your freight pricing team. We\u2019ll get in touch to arrange a product walkthrough and discuss whether QuoteMatiq is a fit for your workflow."
-  },
-  "contact": {
-    "title": "Let\u2019s talk freight software.",
-    "body": "For product enquiries, partnerships and other questions about Matiq Labs, reach us at the address below."
   }
 }

@@ -1,5 +1,23 @@
 import { NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
+import { CONTACT_TOPICS, contactFormEnabled } from '@/lib/contact';
+/** Email via Resend when RESEND_API_KEY is set, otherwise POST to LEAD_WEBHOOK_URL. */
+async function deliver(payload: Record<string, string>, fingerprint: string) {
+    if (process.env.RESEND_API_KEY) {
+        const subject = payload.intent === 'contact' ? `Website: ${payload.topic} from ${payload.name}` : `Website: demo request from ${payload.name} (${payload.company})`;
+        const text = Object.entries(payload).filter(([k]) => k !== 'destination').map(([k, v]) => `${k}: ${v || '-'}`).join('\n');
+        const response = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Idempotency-Key': fingerprint }, body: JSON.stringify({ from: process.env.CONTACT_FROM_EMAIL || 'Matiq Labs Website <website@matiqlabs.com>', to: [process.env.CONTACT_TO_EMAIL || 'info@matiqlabs.com'], reply_to: payload.email, subject, text }), signal: AbortSignal.timeout(10000) });
+        if (!response.ok)
+            throw new Error('Delivery failed');
+        return;
+    }
+    const url = new URL(process.env.LEAD_WEBHOOK_URL || '');
+    if (url.protocol !== 'https:')
+        throw new Error('Invalid delivery configuration');
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': fingerprint, ...(process.env.LEAD_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.LEAD_WEBHOOK_TOKEN}` } : {}) }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10000), redirect: 'error' });
+    if (!response.ok)
+        throw new Error('Delivery failed');
+}
 const attempts = new Map<string, {
     count: number;
     expires: number;
@@ -46,17 +64,31 @@ export async function POST(request: Request) {
     if (body.website)
         return reply('Request rejected.', 400);
     const str = (key: string, max: number, min = 0) => typeof body[key] === 'string' && body[key].trim().length >= min && body[key].trim().length <= max;
-    if (!str('name', 100, 2) || !str('company', 150, 2) || !str('email', 254, 3) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()) || body.intent !== 'demo')
-        return reply('Check your name, email and company.', 400);
-    for (const key of ['details', 'role', 'mode', 'volume'])
-        if (body[key] !== undefined && !str(key, key === 'details' ? 1500 : 60))
-            return reply('Check optional fields.', 400);
-    const choices: Record<string, string[]> = { role: ['', 'Owner/founder', 'Pricing', 'Operations', 'Commercial/sales', 'Other'], mode: ['', 'Road/inland', 'Ocean', 'Air', 'Multiple', 'Other'], volume: ['', 'Under 100', '100–500', '501–2,000', 'Over 2,000', 'Not sure'] };
-    for (const key of Object.keys(choices))
-        if (body[key] !== undefined && !choices[key].includes(body[key]))
-            return reply('Invalid selection.', 400);
-    if (process.env.DEMO_FORM_ENABLED !== 'true' || process.env.MARKETING_PRIVACY_APPROVED !== 'true' || !process.env.LEAD_WEBHOOK_URL)
-        return reply('Online requests are not enabled. Please email info@matiqlabs.com.', 503);
+    const emailOk = str('email', 254, 3) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim());
+    let payload: Record<string, string>;
+    if (body.intent === 'contact') {
+        if (!str('name', 100, 2) || !emailOk)
+            return reply('Check your name and email.', 400);
+        if (!CONTACT_TOPICS.includes(body.topic) || !str('message', 2000, 10) || (body.company !== undefined && !str('company', 150)))
+            return reply('Check the topic and message.', 400);
+        if (!contactFormEnabled())
+            return reply('Online messages are not enabled. Please email info@matiqlabs.com.', 503);
+        payload = { name: body.name.trim(), email: body.email.trim(), company: body.company?.trim() || '', topic: body.topic, message: body.message.trim(), intent: 'contact', destination: 'info@matiqlabs.com' };
+    }
+    else {
+        if (!str('name', 100, 2) || !str('company', 150, 2) || !emailOk || body.intent !== 'demo')
+            return reply('Check your name, email and company.', 400);
+        for (const key of ['details', 'role', 'mode', 'volume'])
+            if (body[key] !== undefined && !str(key, key === 'details' ? 1500 : 60))
+                return reply('Check optional fields.', 400);
+        const choices: Record<string, string[]> = { role: ['', 'Owner/founder', 'Pricing', 'Operations', 'Commercial/sales', 'Other'], mode: ['', 'Road/inland', 'Ocean', 'Air', 'Multiple', 'Other'], volume: ['', 'Under 100', '100–500', '501–2,000', 'Over 2,000', 'Not sure'] };
+        for (const key of Object.keys(choices))
+            if (body[key] !== undefined && !choices[key].includes(body[key]))
+                return reply('Invalid selection.', 400);
+        if (!contactFormEnabled())
+            return reply('Online requests are not enabled. Please email info@matiqlabs.com.', 503);
+        payload = { name: body.name.trim(), company: body.company.trim(), email: body.email.trim(), role: body.role || '', mode: body.mode || '', volume: body.volume || '', details: body.details?.trim() || '', intent: 'demo', destination: 'info@matiqlabs.com' };
+    }
     const now = Date.now();
     for (const [k, v] of attempts)
         if (v.expires < now)
@@ -67,7 +99,6 @@ export async function POST(request: Request) {
     const key = request.headers.get('idempotency-key');
     if (!key || !/^[a-zA-Z0-9-]{16,80}$/.test(key))
         return reply('Invalid request identifier.', 400);
-    const payload = { name: body.name.trim(), company: body.company.trim(), email: body.email.trim(), role: body.role || '', mode: body.mode || '', volume: body.volume || '', details: body.details?.trim() || '', intent: 'demo', destination: 'info@matiqlabs.com' };
     const fingerprint = createHash('sha256').update(key + JSON.stringify(payload)).digest('hex');
     if (accepted.has(fingerprint))
         return NextResponse.json({ ok: true });
@@ -81,12 +112,7 @@ export async function POST(request: Request) {
     attempts.set(bucket, limit);
     pending.add(fingerprint);
     try {
-        const url = new URL(process.env.LEAD_WEBHOOK_URL);
-        if (url.protocol !== 'https:')
-            throw new Error('Invalid delivery configuration');
-        const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': fingerprint, ...(process.env.LEAD_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.LEAD_WEBHOOK_TOKEN}` } : {}) }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10000), redirect: 'error' });
-        if (!response.ok)
-            throw new Error('Delivery failed');
+        await deliver(payload, fingerprint);
         accepted.set(fingerprint, now + 86400000);
         return NextResponse.json({ ok: true });
     }

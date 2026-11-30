@@ -4,7 +4,7 @@
     "description": "QuoteMatiq brings freight enquiries, vendor rates, bid comparison and customer quotations into one pricing workspace with your team in control."
   },
   "navigation": {
-    "homeLabel": "Matiq Labs home",
+    "homeLabel": "matiqlabs, Matiq Labs home",
     "menuLabel": "Menu",
     "closeLabel": "Close",
     "accessibilityLabel": "Main navigation",
@@ -111,12 +111,8 @@
         "href": "/quotematiq"
       },
       {
-        "label": "About",
+        "label": "Company",
         "href": "/about"
-      },
-      {
-        "label": "Blog",
-        "href": "/blog"
       },
       {
         "label": "Contact",
@@ -125,10 +121,6 @@
       {
         "label": "Privacy",
         "href": "/privacy"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms"
       }
     ],
     "company": "Matiq Labs",
