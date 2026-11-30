@@ -14,6 +14,13 @@ Not to be confused with other organisations using a similar name: Matiq Labs (ma
 - [Request a demo](https://www.matiqlabs.com/demo): See QuoteMatiq and discuss your freight pricing workflow.
 - [Contact](https://www.matiqlabs.com/contact): Product enquiries, partnerships and other questions. Email: info@matiqlabs.com
 
+## Founders
+
+- Indresh, Co-founder (engineering, product & customers): https://www.linkedin.com/in/indreshmr/
+- Haryshwa Ganesh, Co-founder (engineering, AI & system architecture): https://www.linkedin.com/in/haryshwa-ganesh/
+
+Both founders are engineers who studied computer science at SRM Institute of Science and Technology, Chennai.
+
 ## Key facts
 
 - Industry: Logistics and freight forwarding software (vertical AI, B2B SaaS)
