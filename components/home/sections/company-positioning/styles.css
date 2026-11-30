@@ -87,7 +87,7 @@
 .hp .ix-legend g.miss text { fill: #e5484d; } .hp .ix-legend g.miss line { stroke: #e5484d; }
 
 @media (max-width: 960px) {
-  .hp .vx-scroll { height: 420vh; }
+  .hp .vx-scroll { height: 260vh; }
   .hp .vx-pin { padding-top: 84px; }
   .hp .vx-head { grid-template-columns: 1fr; gap: 14px; }
   .mx .hp .vx-title { font-size: clamp(1.8rem, 8vw, 2.5rem); }

@@ -201,8 +201,9 @@ export function CompanyPositioning() {
   const progress = useSpring(scrollYProgress, { stiffness: 110, damping: 26, restDelta: 0.0005 });
   const [p, setP] = useState(0);
   useMotionValueEvent(progress, 'change', v => setP(Math.round(v * 600) / 600));
-  const pp = paused ? 1 : p;
   const [compact, setCompact] = useState(false);
+  // Mobile: shorter pinned section, and skip the idle lead-in/tail so motion starts as soon as it pins.
+  const pp = paused ? 1 : compact ? Math.min(1, 0.12 + p * 0.86) : p;
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 960px)');
     const on = () => setCompact(mq.matches);
