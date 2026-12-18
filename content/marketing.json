@@ -87,6 +87,10 @@
     "/contact": {
       "title": "Contact Matiq Labs — Talk to the Founders",
       "description": "Contact Matiq Labs about product demos, partnerships, careers or investment. Every message goes straight to the founders, and we reply within one business day."
+    },
+    "/blog": {
+      "title": "Blog — Matiq Labs",
+      "description": "Notes from building QuoteMatiq: freight pricing, AI agents and what we learn bringing the intelligence layer of freight to life."
     }
   }
 }

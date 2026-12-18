@@ -1,19 +1,19 @@
-.hp .sec-company {
+.hp .cx.sec-company {
   border-top: 1px solid var(--l);
   min-height: 0;
   justify-content: flex-start;
-  padding: 96px 0;
+  padding: clamp(48px, 6vw, 80px) 0;
 }
 
 .hp .sec-company-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 48px 72px;
+  gap: var(--section-gap);
   align-items: start;
 }
 
 .hp .sec-company-kicker {
-  margin: 0 0 18px;
+  margin: 0 0 24px;
   font: 500 12px/1 var(--mx-plex), monospace;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -31,7 +31,7 @@
 }
 
 .hp .sec-company-link {
-  margin-top: 32px;
+  margin-top: 24px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -72,13 +72,13 @@
 }
 
 @media (max-width: 900px) {
-  .hp .sec-company {
-    padding: 72px 0;
+  .hp .cx.sec-company {
+    padding: clamp(40px, 9vw, 56px) 0;
   }
 
   .hp .sec-company-grid {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: var(--section-gap);
   }
 
   .mx .hp .sec-company-title {

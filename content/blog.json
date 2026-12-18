@@ -1,0 +1,92 @@
+{
+  "page": {
+    "eyebrow": "Blog",
+    "title": "Notes from building the intelligence layer freight runs on.",
+    "lead": "What we're learning as we build QuoteMatiq — freight pricing, AI agents and the work behind every quote.",
+    "backLabel": "All posts",
+    "readLabel": "Read post",
+    "writtenBy": "Matiq Labs",
+    "emptyTitle": "No posts yet.",
+    "emptyBody": "We're writing the first one now. Check back soon."
+  },
+  "posts": [
+    {
+      "slug": "why-we-started-with-freight-pricing",
+      "title": "Why we started with freight pricing.",
+      "date": "2026-12-18",
+      "tags": ["QuoteMatiq", "Freight"],
+      "excerpt": "Pricing is where a freight forwarder wins or loses the job. Here's why we built QuoteMatiq around the enquiry-to-quote path first.",
+      "body": [
+        "Every freight forwarder we spoke to described the same day: a customer email arrives, someone retypes it into a spreadsheet, rate requests go out to vendors over WhatsApp and email, replies come back in different formats, and someone manually lines them up to build a quote.",
+        "That process is slow, error-prone and completely invisible to the customer waiting for an answer. And it happens dozens of times a day, for every pricing desk.",
+        "So we didn't start with a dashboard or a tracking tool. We started where the money is decided: the path from enquiry to quotation. QuoteMatiq reads the enquiry, checks what's missing, coordinates the vendor conversation and prepares the quote — with your team approving every step.",
+        "This blog is where we'll share what we learn building it: how the agents work, what freight teams tell us, and the decisions behind the product."
+      ]
+    },
+    {
+      "slug": "anatomy-of-a-freight-enquiry",
+      "title": "The anatomy of a freight enquiry.",
+      "date": "2026-12-11",
+      "tags": ["Freight", "Product"],
+      "excerpt": "A freight enquiry is a small document with a lot of hidden structure. Here's what a pricing desk is actually reading when an email lands.",
+      "body": [
+        "On the surface, a freight enquiry is just an email. But read it the way a pricing desk does and it resolves into a structured request: mode, origin and destination, cargo type and weight, ready date, incoterms, and a long tail of service requirements that change the rate.",
+        "The problem is that this structure is rarely written out cleanly. It's spread across the email body, a PDF attachment, an Excel sheet with merged cells, and sometimes a second thread from a different person at the same customer.",
+        "That is why the first step in QuoteMatiq isn't pricing at all — it's reading. The system turns an unstructured enquiry into shipment details your team can check, correct and build on, instead of retyping them by hand.",
+        "Once the enquiry is structured, everything downstream gets easier: missing information becomes obvious, rate requests can be drafted from the same record, and no detail gets lost between the email and the quote."
+      ]
+    },
+    {
+      "slug": "what-a-missing-ready-date-costs-a-quote",
+      "title": "What a missing cargo ready date costs a quote.",
+      "date": "2026-12-02",
+      "tags": ["Freight", "Pricing"],
+      "excerpt": "Most delays on a pricing desk don't come from slow vendors. They come from one missing field that nobody noticed until the quote was half built.",
+      "body": [
+        "Ask a pricing team where time goes on a quote and they'll usually point at vendors. But watch a single job closely and a different culprit appears: the details that were never in the enquiry in the first place.",
+        "A missing cargo ready date is a good example. Without it, the desk either guesses, asks and waits, or builds a quote that has to be revised later. Each option costs time, and the second one stalls the whole job while the customer is still deciding who to ship with.",
+        "This is why QuoteMatiq checks each enquiry against a service checklist before quoting. Confirmed details, assumptions and optional fields are kept separate, so the team can see at a glance what is solid and what needs a follow-up.",
+        "The follow-up itself is drafted for approval rather than sent automatically. Your team stays in control of the conversation; the system just makes sure nothing falls through the gap."
+      ]
+    },
+    {
+      "slug": "comparing-bids-is-harder-than-comparing-prices",
+      "title": "Comparing bids is harder than comparing prices.",
+      "date": "2026-11-20",
+      "tags": ["Pricing", "Procurement"],
+      "excerpt": "Two vendor quotes can look identical on the total line and mean very different things underneath. Charge-by-charge comparison is what makes a bid review trustworthy.",
+      "body": [
+        "A total on a vendor quote is a summary, not an answer. One supplier includes terminal handling and documentation; another leaves them out and adds them later. One quotes a rate valid for a week; another for a month. On paper they look comparable. In practice they aren't.",
+        "That's why a proper bid review is done charge by charge. The desk needs to see what each vendor actually included, what is missing, and which offer is the lowest complete rate — not just the lowest number at the bottom of the page.",
+        "QuoteMatiq reads vendor replies as they arrive, aligns the charges side by side, and flags incomplete offers instead of letting them hide behind a low headline figure.",
+        "The commercial decision still belongs to your team. Sometimes the right answer isn't the cheapest bid at all — it's the vendor who is reliable on a particular lane. The comparison just makes that choice an informed one."
+      ]
+    },
+    {
+      "slug": "where-ai-agents-help-and-where-humans-stay-in-charge",
+      "title": "Where AI agents help — and where your team stays in charge.",
+      "date": "2026-11-06",
+      "tags": ["AI", "QuoteMatiq"],
+      "excerpt": "Agentic software works best when it's given the legwork, not the judgement. Here's how we split the two on a pricing desk.",
+      "body": [
+        "The pitch for AI agents is often that they run the whole process. On a freight pricing desk, that would be the wrong design. Pricing is full of judgement calls — which vendor to trust, what margin to take, when to push a customer for detail and when to assume it.",
+        "So we split the work. Agents do the legwork: reading enquiries, matching them to jobs, checking requirements, drafting rate requests, tracking replies and lining up bids. People make the commercial calls and approve what goes out.",
+        "Every draft — a clarification email, an RFQ, a quotation — waits for a human to approve it. Nothing is sent on its own. That keeps the relationship with the customer and the vendor firmly in your team's hands.",
+        "The result isn't a pricing desk that runs itself. It's a pricing desk that spends its time on decisions instead of on retyping, chasing and formatting."
+      ]
+    },
+    {
+      "slug": "designing-for-the-pricing-desk",
+      "title": "Designing for the pricing desk, not the dashboard.",
+      "date": "2026-10-22",
+      "tags": ["Product", "Design"],
+      "excerpt": "A pricing desk doesn't need another chart. It needs to know what moves the quote forward right now — so that's what we put on screen.",
+      "body": [
+        "Most logistics software is built to report on work after it has happened. Charts, throughput, on-time percentages. Useful for a review meeting, less useful at 4pm when three enquiries are waiting and one vendor hasn't replied.",
+        "A pricing desk has a different question: what does this job need next? Shipment details, vendor replies, open approvals and quote progress all have to sit together so the answer is visible without digging.",
+        "That is the idea behind the job view in QuoteMatiq. One record per freight job, with the conversation, the requirements, the bids and the quotation connected to it, and a clear picture of what is complete and what needs attention.",
+        "It's a small design decision, but it changes the feel of the work: you stop navigating between tools and start moving the quote forward."
+      ]
+    }
+  ]
+}

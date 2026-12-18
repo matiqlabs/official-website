@@ -1,12 +1,12 @@
 /* FreightMatiq suite: full-width rotating intelligence-layer stack. */
 .hp .sec-positioning { position: relative; }
-.hp .vx-scroll { position: relative; height: 480vh; }
-.hp .vx-pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; padding-top: calc(var(--nav-h, 76px) + 14px); border-top: 1px solid var(--l); }
+.hp .vx-scroll { position: relative; }
+.hp .vx-pin { position: relative; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; padding: var(--section-space) 0; border-top: 1px solid var(--l); }
 .hp .vx-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(55% 55% at 50% 68%, rgba(255, 90, 31, .09), transparent 70%); }
 
 /* header row */
-.hp .vx-head { flex: none; }
-.hp .vx-head .cx-eyebrow { margin-bottom: 18px; }
+.hp .vx-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.hp .vx-head .cx-eyebrow { margin-bottom: 24px; }
 .mx .hp .vx-title { margin: 0; max-width: none; font-weight: 560; font-size: clamp(1.9rem, 2.9vw, 3.2rem); line-height: .98; letter-spacing: -.045em; color: var(--b); text-wrap: initial; }
 .mx .hp .vx-title span { color: var(--m2); }
 .hp .vx-head-r { min-width: 0; }
@@ -28,7 +28,7 @@
 .hp .vx-prog i { display: block; height: 100%; background: var(--o); box-shadow: 0 0 10px var(--o); }
 
 /* full-width scene */
-.hp .vx-scene { position: relative; flex: 1; min-height: 0; margin: 4px 0 18px; }
+.hp .vx-scene { position: relative; flex: none; min-height: 0; height: min(60vh, 560px); margin: var(--section-gap) 0 0; }
 .hp .ix-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hp .ix-under { animation: ix-beat 2.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 @keyframes ix-beat { 0%, 100% { opacity: .55; } 12% { opacity: 1; } 24% { opacity: .7; } 34% { opacity: .95; } }
@@ -87,10 +87,10 @@
 .hp .ix-legend g.miss text { fill: #e5484d; } .hp .ix-legend g.miss line { stroke: #e5484d; }
 
 @media (max-width: 960px) {
-  .hp .vx-scroll { height: 260vh; }
-  .hp .vx-pin { padding-top: 84px; }
-  .hp .vx-head { grid-template-columns: 1fr; gap: 14px; }
+  .hp .vx-pin { padding: var(--section-space) 0; }
+  .hp .vx-head { flex-direction: column; align-items: flex-start; gap: var(--section-gap); }
   .mx .hp .vx-title { font-size: clamp(1.8rem, 8vw, 2.5rem); }
+  .hp .vx-scene { height: 46vh; margin: var(--section-gap) 0 0; }
   .hp .vx-beat { min-height: 104px; }
   .mx .hp .vx-t { font-size: 1.1rem; }
   .mx .hp .vx-d { font-size: .9rem; }

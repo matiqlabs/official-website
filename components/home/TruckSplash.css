@@ -1,0 +1,78 @@
+/* Full-viewport intro splash. Solid site ink, no background gradient. One truck crosses
+   the route once; when it leaves, the splash lifts away and reveals the landing page. */
+.ts-splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #07090d; color: #f3efe7;
+  transform: translate3d(0, 0, 0); will-change: transform;
+  /* Chained to the truck: 1.8s duration - 0.4s head start = lift at 1.4s. */
+  animation: ts-lift .9s cubic-bezier(.76, 0, .2, 1) 1.4s both; }
+
+/* dot grid: an SVG tile, not a gradient */
+.ts-grid { position: absolute; inset: 0; background-size: 32px 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(243,239,231,.07)'/%3E%3C/svg%3E"); }
+
+/* Brand sits centred above the loader (the truck + route line) and slides into place. */
+.ts-brand { position: absolute; left: 50%; top: calc(50% - 190px); will-change: transform, opacity;
+  animation: ts-brand-in .9s cubic-bezier(.2, .8, .2, 1) .08s both; }
+.ts-brand .mx-brand-mark { width: 34px; height: 34px; }
+.ts-brand .mx-brand-word { font-size: 30px; }
+.ts-meta { position: absolute; right: 24px; top: 28px; font: 500 10px/1 var(--mx-plex), monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 239, 231, .42);
+  will-change: transform, opacity; animation: ts-meta-in .9s cubic-bezier(.2, .8, .2, 1) .2s both; }
+
+.ts-route { --route-w: 76vw; position: absolute; left: 12vw; top: 50%; width: var(--route-w); height: 0; }
+.ts-track { position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed rgba(243, 239, 231, .16); }
+.ts-progress { position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--signal); transform-origin: left;
+  animation: ts-progress 1.8s cubic-bezier(.72, .04, .24, 1) -.4s both; }
+
+.ts-truck { position: absolute; left: 0; top: -92px; width: 320px; height: 100px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .45));
+  will-change: transform; animation: ts-drive 1.8s cubic-bezier(.72, .04, .24, 1) -.4s both; }
+.ts-truck svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ts-body { fill: #171b21; stroke: rgba(243, 239, 231, .16); stroke-width: 1; }
+.ts-accent { fill: var(--signal); }
+.ts-rib { stroke: rgba(243, 239, 231, .3); stroke-width: 1; }
+.ts-label { font: 500 10px/1 var(--mx-plex), monospace; letter-spacing: .3em; fill: rgba(243, 239, 231, .6); }
+.ts-glass { fill: rgba(214, 230, 245, .16); }
+.ts-bumper { fill: rgba(243, 239, 231, .5); }
+.ts-chassis { stroke: #2a3038; stroke-width: 3; stroke-linecap: round; }
+.ts-wheel { fill: #090b0e; stroke: #2a3038; stroke-width: 2; }
+.ts-hub { fill: #3a424d; }
+.ts-shadow { fill: rgba(0, 0, 0, .38); }
+.ts-beam { position: absolute; left: 100%; top: 54px; width: 120px; height: 10px; background: rgba(255, 226, 180, .06); filter: blur(8px); }
+
+.ts-kicker { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  font: 500 10px/1 var(--mx-plex), monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 239, 231, .46);
+  will-change: transform, opacity; animation: ts-kicker-in .9s cubic-bezier(.2, .8, .2, 1) .32s both; }
+.ts-kicker i { width: 28px; height: 1px; background: var(--signal); }
+
+@keyframes ts-drive {
+  from { transform: translate3d(-300px, 0, 0); }
+  to { transform: translate3d(calc(var(--route-w) + 60px), 0, 0); }
+}
+@keyframes ts-brand-in { from { transform: translate3d(calc(-50% - 240px), 0, 0); opacity: 0; } to { transform: translate3d(-50%, 0, 0); opacity: 1; } }
+@keyframes ts-meta-in { from { transform: translate3d(140px, 0, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes ts-kicker-in { from { transform: translate3d(-50%, 28px, 0); opacity: 0; } to { transform: translate3d(-50%, 0, 0); opacity: 1; } }
+@keyframes ts-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ts-lift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -100%, 0); } }
+@keyframes ts-fade { to { opacity: 0; visibility: hidden; } }
+
+@media (max-width: 760px) {
+  .ts-brand { left: 50%; top: calc(50% - 150px); }
+  .ts-brand .mx-brand-mark { width: 28px; height: 28px; }
+  .ts-brand .mx-brand-word { font-size: 24px; }
+  .ts-meta { right: 18px; top: 24px; }
+  .ts-route { --route-w: 84vw; left: 8vw; }
+  /* Mobile truck: 2.2s duration - 0.5s head start = lift at 1.7s. */
+  .ts-splash { animation-delay: 1.7s; }
+  .ts-truck { top: -64px; width: 220px; height: 69px; animation-duration: 2.2s; animation-delay: -.5s; }
+  .ts-progress { animation-duration: 2.2s; animation-delay: -.5s; }
+  .ts-kicker { bottom: 8vh; font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-splash { animation: ts-fade .4s ease .9s both; }
+  .ts-truck { animation: none; left: 50%; margin-left: -160px; }
+  .ts-progress { animation: none; transform: scaleX(1); }
+  .ts-brand, .ts-meta, .ts-kicker { animation: none; }
+  .ts-brand { transform: translate3d(-50%, 0, 0); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .ts-truck { margin-left: -110px; }
+}

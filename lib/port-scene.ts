@@ -9,14 +9,20 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  */
 
 export type Anchor = { x: number; y: number; visible: boolean };
-export type PortSceneOptions = { still?: boolean; onFrame?: (anchors: Record<'truck' | 'vessel', Anchor>) => void; onReady?: () => void };
-export type PortScene = { dispose(): void; setPaused(paused: boolean): void };
+export type PortSceneMode = 'evening' | 'night';
+export type PortSceneOptions = { still?: boolean; mode?: PortSceneMode; deferStart?: boolean; onFrame?: (anchors: Record<'truck' | 'vessel', Anchor>) => void; onReady?: () => void };
+export type PortScene = { dispose(): void; setPaused(paused: boolean): void; setMode(mode: PortSceneMode): void };
 
 const WATER_Y = -3;
 const SUN = new THREE.Vector3(0.695, 0.072, -0.719).normalize();
+const MOON_DIR = new THREE.Vector3(0.38, 0.16, -0.91).normalize();
 const PAL = {
   zenith: '#1c2638', sky: '#4f5d74', horizon: '#e0a07a', glow: '#ffc98e',
   fog: '#c39a83', deep: '#0b2029', sun: '#ffb47a', hemiSky: '#98aac4', hemiGround: '#4d4038',
+};
+const NIGHT_PAL = {
+  zenith: '#020611', sky: '#071226', horizon: '#16283f', glow: '#a9c7ff',
+  fog: '#0a1526', deep: '#01050c', sun: '#b9d2ff', hemiSky: '#6685b5', hemiGround: '#202c3e',
 };
 const FOG = 0.00052;
 
@@ -59,6 +65,24 @@ function cyl(r: number, h: number, x: number, y: number, z: number, hex: string,
   if (axis === 'x') g.rotateZ(Math.PI / 2);
   if (axis === 'z') g.rotateX(Math.PI / 2);
   return paint(g.translate(x, y, z), hex);
+}
+// Extruded polygons for swept aircraft surfaces. Points are [x, z] for horizontal
+// surfaces and [x, y] for vertical ones; both produce real bevelled-looking fins/wings.
+function prismXZ(points: Array<[number, number]>, thickness: number, y: number, hex: string) {
+  const shape = new THREE.Shape();
+  points.forEach(([x, z], i) => i ? shape.lineTo(x, z) : shape.moveTo(x, z));
+  shape.closePath();
+  const g = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, steps: 1 });
+  g.rotateX(Math.PI / 2).translate(0, y + thickness / 2, 0);
+  return paint(g, hex);
+}
+function prismXY(points: Array<[number, number]>, thickness: number, z: number, hex: string) {
+  const shape = new THREE.Shape();
+  points.forEach(([x, y], i) => i ? shape.lineTo(x, y) : shape.moveTo(x, y));
+  shape.closePath();
+  const g = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, steps: 1 });
+  g.translate(0, 0, z - thickness / 2);
+  return paint(g, hex);
 }
 function merge(parts: Geo[]) {
   const clean = parts.map(p => {
@@ -159,21 +183,40 @@ function skyMaterial(uniforms: Record<string, THREE.IUniform>) {
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms,
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
     fragmentShader: `${SKY_GLSL}
-      uniform float uTime; varying vec3 vDir;
+      uniform float uTime; uniform float uNight; uniform vec3 uMoonDir; varying vec3 vDir;
+      float hash31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
       void main(){
         vec3 d = normalize(vDir);
-        vec3 c = skyColor(d);
+        vec3 nightSky = mix(vec3(0.018, 0.035, 0.070), vec3(0.004, 0.010, 0.026), smoothstep(0.0, 0.65, d.y));
+        nightSky += vec3(0.012, 0.022, 0.040) * exp(-abs(d.y) * 8.0);
+        vec3 c = mix(skyColor(d), nightSky, uNight);
         float s = max(dot(d, uSunDir), 0.0);
         if (d.y > 0.0) {
           vec2 uv = d.xz / (d.y + 0.1);
           float n = fbm(uv * vec2(0.9, 3.6) + vec2(uTime * 0.003, 0.0));
           float cl = smoothstep(0.52, 0.85, n) * smoothstep(0.42, 0.04, d.y);
           vec3 cc = mix(uSky * 0.75, uGlow * 1.35, pow(s, 3.0) * 0.9 + 0.1);
-          c = mix(c, cc, cl * 0.55);
+          c = mix(c, cc, cl * 0.55 * (1.0 - uNight));
         }
-        c += uGlow * 9.0 * smoothstep(0.99986, 0.99993, s);
-        c += uGlow * pow(s, 900.0) * 1.4;
-        c = mix(c, uHorizon * 0.92, smoothstep(0.0, -0.04, d.y));
+        c += uGlow * (9.0 * smoothstep(0.99986, 0.99993, s) + pow(s, 900.0) * 1.4) * (1.0 - uNight);
+        c = mix(c, uHorizon * 0.92, smoothstep(0.0, -0.04, d.y) * (1.0 - uNight));
+
+        // Moon + soft halo. Fixed in the sky while the camera drifts below it.
+        float md = dot(d, uMoonDir);
+        float moon = smoothstep(0.99978, 0.99990, md);
+        float moonHalo = pow(max(md, 0.0), 260.0);
+        c += uNight * (vec3(1.25, 1.35, 1.55) * moon + vec3(0.05, 0.08, 0.14) * moonHalo);
+
+        // Stable star field: cells on the sky direction, so stars do not swim with the camera.
+        if (uNight > 0.001 && d.y > -0.02) {
+          vec3 sp = d * 240.0;
+          vec3 cell = floor(sp);
+          vec3 f = fract(sp) - 0.5;
+          float h = hash31(cell);
+          float twinkle = 0.75 + 0.25 * sin(uTime * (1.0 + h * 2.0) + h * 40.0);
+          float star = smoothstep(0.22, 0.0, length(f)) * step(0.975, h) * twinkle;
+          c += vec3(0.75, 0.85, 1.0) * star * uNight * smoothstep(-0.02, 0.12, d.y) * 2.5;
+        }
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -251,13 +294,14 @@ class Glows {
     this.points.frustumCulled = false;
   }
   add(x: number, y: number, z: number, hex: string, size: number, power = 1) {
+    if (this.n >= this.pos.length / 3) return -1; // budget exhausted (lite mode) — skip
     const i = this.n++;
     const c = col(hex).multiplyScalar(power);
     this.pos.set([x, y, z], i * 3); this.color.set([c.r, c.g, c.b], i * 3); this.size[i] = size;
     this.points.geometry.setDrawRange(0, this.n);
     return i;
   }
-  set(i: number, x: number, y: number, z: number) { this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; }
+  set(i: number, x: number, y: number, z: number) { if (i < 0) return; this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; }
   flush() { this.points.geometry.attributes.position.needsUpdate = true; }
 }
 
@@ -296,6 +340,32 @@ function carGeometry() {
     box(2.4, 0.6, 1.62, -0.2, 1.28, 0, '#1a1f26'),
     box(2.2, 0.08, 1.6, -0.2, 1.62, 0, P),
     ...[-1.4, 1.4].flatMap(x => [-0.82, 0.82].map(z => cyl(0.33, 0.25, x, 0.33, z, '#1b1d20', 'z', 10))),
+  ]);
+}
+
+/* ---------------------------------------------------------------- aircraft */
+// Stylized twin-engine airliner, forward = +X. One merged mesh = one draw call.
+function airplaneGeometry() {
+  const W = '#596573', D = '#1b2330', G = '#8f9bab';
+  return merge([
+    // A320neo narrow-body fuselage and nose.
+    cyl(2.2, 32, 0, 0, 0, W, 'x', 10),
+    paint(new THREE.ConeGeometry(2.2, 7, 10).rotateZ(-Math.PI / 2).translate(19.5, 0, 0), W),
+    box(5, 0.45, 2.8, 14, 1.7, 0, G),          // flight deck glazing
+    // Swept wings + A320neo-style winglets.
+    prismXZ([[8, 2], [-3, 17], [-10, 17], [-6, 2], [-6, -2], [-10, -17], [-3, -17], [8, -2]], 0.5, -0.25, W),
+    prismXY([[-7, 0], [-9, 3.6], [-12, 3.6], [-10, 0]], 0.28, 17, W),
+    prismXY([[-7, 0], [-9, 3.6], [-12, 3.6], [-10, 0]], 0.28, -17, W),
+    // Tailplanes and swept vertical stabilizer.
+    prismXZ([[-9, 2], [-15, 8], [-21, 8], [-18, 2], [-18, -2], [-21, -8], [-15, -8], [-9, -2]], 0.35, 0.7, W),
+    prismXY([[-9, 1], [-15, 9], [-21, 9], [-18, 1]], 0.6, 0, W),
+    box(9, 1.6, 2.6, -14, 1.0, 0, D),
+    box(2.0, 0.3, 1.3, -17.5, 4.3, 0, D),
+    // Two high-bypass engines.
+    ...[-6, 6].flatMap(z => [
+      cyl(1.15, 6, 0, -2.6, z, D, 'x', 9),
+      box(3.6, 1.4, 0.7, -0.3, -1.4, z, W),
+    ]),
   ]);
 }
 
@@ -447,15 +517,16 @@ function ribbon(curve: THREE.Curve<THREE.Vector3>, width: number, segs: number, 
 /* ================================================================== mount */
 export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): PortScene {
   const r = rng(20260501);
-  // Phones and low-core devices get a lighter render: lower pixel ratio, no MSAA, smaller shadow map.
+  // Phones and low-core devices get a lighter render: no MSAA, no shadow pass, capped pixel ratio.
+  // (The frame loop still steps quality down further if the first frames run slow.)
   const lite = window.innerWidth < 820 || (navigator.hardwareConcurrency || 8) <= 4;
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: 'high-performance' });
-  let dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75);
+  let dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 1.75);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
   host.appendChild(renderer.domElement);
@@ -466,28 +537,36 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
 
   const shared = {
     uZenith: { value: col(PAL.zenith) }, uSky: { value: col(PAL.sky) }, uHorizon: { value: col(PAL.horizon) },
-    uGlow: { value: col(PAL.glow) }, uSunDir: { value: SUN }, uTime: { value: 0 },
+    uGlow: { value: col(PAL.glow) }, uSunDir: { value: SUN.clone() }, uTime: { value: 0 },
+    uNight: { value: opts.mode === 'night' ? 1 : 0 }, uMoonDir: { value: MOON_DIR.clone() },
   };
 
   /* sky + light */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(10000, 32, 16), skyMaterial(shared));
   sky.renderOrder = -1;
   scene.add(sky);
-  scene.add(new THREE.HemisphereLight(col(PAL.hemiSky), col(PAL.hemiGround), 1.05));
+  const hemi = new THREE.HemisphereLight(col(PAL.hemiSky), col(PAL.hemiGround), 1.05);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(col(PAL.sun), 3.0);
   const sunTarget = new THREE.Object3D();
   sunTarget.position.set(-40, 0, 140);
   sun.target = sunTarget;
   sun.position.copy(sunTarget.position).addScaledVector(SUN, 1600);
-  sun.castShadow = true;
+  sun.castShadow = !lite;
   sun.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -760, right: 760, top: 520, bottom: -520, near: 100, far: 3400 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.6;
   scene.add(sun, sunTarget);
+  // Broad, shadow-free flood fill represents the terminal's lighting grid at night.
+  // It keeps vehicles and containers readable without flattening the moonlit sky.
+  const flood = new THREE.DirectionalLight(col('#d7e2f5'), 0);
+  flood.position.set(-300, 520, 700);
+  scene.add(flood);
 
   /* water */
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(24000, 12000, 1, 1), waterMaterial({ ...shared, uDeep: { value: col(PAL.deep) }, uFog: { value: col(PAL.fog) }, uFogDensity: { value: FOG } }));
+  const waterMat = waterMaterial({ ...shared, uDeep: { value: col(PAL.deep) }, uFog: { value: col(PAL.fog) }, uFogDensity: { value: FOG } });
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(24000, 12000, 1, 1), waterMat);
   water.rotation.x = -Math.PI / 2;
   water.position.set(0, WATER_Y, -6000);
   scene.add(water);
@@ -495,12 +574,14 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
   /* land */
   const concrete = concreteTexture();
   concrete.repeat.set(220, 110);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(8800, 4400), new THREE.MeshStandardMaterial({ map: concrete, roughness: 0.96, color: col('#c9c2b8') }));
+  const groundMat = new THREE.MeshStandardMaterial({ map: concrete, roughness: 0.96, color: col('#c9c2b8') });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(8800, 4400), groundMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, 0, 2200);
   ground.receiveShadow = true;
   scene.add(ground);
-  const scrub = new THREE.Mesh(new THREE.PlaneGeometry(8800, 3800), new THREE.MeshStandardMaterial({ color: col('#575338'), roughness: 1 }));
+  const scrubMat = new THREE.MeshStandardMaterial({ color: col('#575338'), roughness: 1 });
+  const scrub = new THREE.Mesh(new THREE.PlaneGeometry(8800, 3800), scrubMat);
   scrub.rotation.x = -Math.PI / 2;
   scrub.position.set(0, 0.03, 470 + 1900);
   scrub.receiveShadow = true;
@@ -544,10 +625,10 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
 
   /* glows */
   const scaleU = { value: 600 };
-  const lamps = new Glows(2600, glowMaterial(scaleU, 1));
+  const lamps = new Glows(lite ? 1200 : 2600, glowMaterial(scaleU, 1));
   const blinkMat = glowMaterial(scaleU, 1);
   const blink = new Glows(80, blinkMat);
-  const moving = new Glows(900, glowMaterial(scaleU, 1));
+  const moving = new Glows(lite ? 420 : 900, glowMaterial(scaleU, 1));
   scene.add(lamps.points, blink.points, moving.points);
 
   /* docked ship */
@@ -658,7 +739,8 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
   ].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
   const hwyLen = hwy.getLength();
   const roadTex = roadTexture();
-  const road = new THREE.Mesh(ribbon(hwy, 26, 420, 26, 0.06), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.88 }));
+  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.88, emissive: col('#000000'), emissiveMap: roadTex, emissiveIntensity: 0 });
+  const road = new THREE.Mesh(ribbon(hwy, 26, 420, 26, 0.06), roadMat);
   road.receiveShadow = true;
   scene.add(road);
   const shoulder = new THREE.Mesh(ribbon(hwy, 34, 420, 26, 0.04), new THREE.MeshStandardMaterial({ color: col('#6d685e'), roughness: 1 }));
@@ -723,6 +805,27 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
   });
   for (let k = 0; k < freeTractors.length; k++) dynBoxes.setColorAt(TRUCKS + CRANE_X.length + k, boxColor(r));
 
+  /* aircraft: a single merged mesh crossing high above the terminal */
+  const airplaneMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.12, emissive: col('#101923'), emissiveIntensity: 0.22, fog: false });
+  const airplane = new THREE.Mesh(airplaneGeometry(), airplaneMat);
+  airplane.scale.setScalar(1.05);
+  scene.add(airplane);
+  const planeRed = moving.add(0, 0, 0, '#ff3b30', 3.2, 1.4);
+  const planeGreen = moving.add(0, 0, 0, '#42e58b', 3.2, 1.4);
+  const planeStrobe = blink.add(0, 0, 0, '#ffffff', 3.8, 1.5);
+
+  // Fading wingtip contrails: one line-segment draw call, no texture.
+  const contrailGeo = new THREE.BufferGeometry();
+  contrailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3).setUsage(THREE.DynamicDrawUsage));
+  contrailGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([
+    0.72, 0.80, 0.90, 0, 0, 0,
+    0.72, 0.80, 0.90, 0, 0, 0,
+  ]), 3));
+  const contrailMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const contrails = new THREE.LineSegments(contrailGeo, contrailMat);
+  contrails.frustumCulled = false;
+  scene.add(contrails);
+
   /* placement helpers */
   const q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
   const rigM = new THREE.Matrix4(), boxOff = new THREE.Matrix4().makeTranslation(6.2, 2.7, 0), off = new THREE.Vector3();
@@ -783,6 +886,9 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
 
   /* camera */
   const CAM = { pos: new THREE.Vector3(-520, 70, 690), look: new THREE.Vector3(-50, 12, -210) };
+  // Landscape framing is the art-directed baseline; portrait keeps its direction
+  // line but moves the camera down it so the terminal fills the narrow frame.
+  const CAM_BASE = { pos: CAM.pos.clone(), look: CAM.look.clone() };
   const pointer = new THREE.Vector2(0, 0), pointerS = new THREE.Vector2(0, 0);
   const onPointer = (e: PointerEvent) => pointer.set(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
   window.addEventListener('pointermove', onPointer, { passive: true });
@@ -794,7 +900,14 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the composition on narrow screens by widening the vertical FOV
-    camera.fov = w / h < 1 ? 46 : w / h < 1.4 ? 36 : 30;
+    const a = w / h;
+    camera.fov = a < 0.62 ? 56 : a < 1 ? 48 : a < 1.4 ? 36 : 30;
+    if (a < 0.9) {
+      // portrait: slide the camera toward its look target so the port is not a distant strip
+      CAM.pos.copy(CAM_BASE.pos).lerp(CAM_BASE.look, 0.18);
+    } else {
+      CAM.pos.copy(CAM_BASE.pos);
+    }
     camera.updateProjectionMatrix();
     scaleU.value = (h * renderer.getPixelRatio()) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
   }
@@ -810,10 +923,69 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
     a.x = (proj.x * 0.5 + 0.5) * w; a.y = (-proj.y * 0.5 + 0.5) * h;
   }
 
+  /* lighting palettes: Evening is the original look; Night is a cool moonlit version. */
+  const lightPalette = {
+    zenith: [col(PAL.zenith), col(NIGHT_PAL.zenith)] as const,
+    sky: [col(PAL.sky), col(NIGHT_PAL.sky)] as const,
+    horizon: [col(PAL.horizon), col(NIGHT_PAL.horizon)] as const,
+    glow: [col(PAL.glow), col(NIGHT_PAL.glow)] as const,
+    fog: [col(PAL.fog), col(NIGHT_PAL.fog)] as const,
+    deep: [col(PAL.deep), col(NIGHT_PAL.deep)] as const,
+    sun: [col(PAL.sun), col(NIGHT_PAL.sun)] as const,
+    hemiSky: [col(PAL.hemiSky), col(NIGHT_PAL.hemiSky)] as const,
+    hemiGround: [col(PAL.hemiGround), col(NIGHT_PAL.hemiGround)] as const,
+    ground: [col('#c9c2b8'), col('#66748b')] as const,
+    scrub: [col('#575338'), col('#2b384b')] as const,
+    materialTint: [col('#ffffff'), col('#aab6c8')] as const,
+  };
+  const lightDir = new THREE.Vector3();
+  let mode: PortSceneMode = opts.mode ?? 'evening';
+  let night = mode === 'night' ? 1 : 0;
+  let nightTarget = night;
+  let appliedNight = -1;
+  function applyLighting(k: number) {
+    if (Math.abs(k - appliedNight) < 0.0005) return;
+    appliedNight = k;
+    const mix = (pair: readonly [THREE.Color, THREE.Color], out: THREE.Color) => out.copy(pair[0]).lerp(pair[1], k);
+    mix(lightPalette.zenith, shared.uZenith.value);
+    mix(lightPalette.sky, shared.uSky.value);
+    mix(lightPalette.horizon, shared.uHorizon.value);
+    mix(lightPalette.glow, shared.uGlow.value);
+    mix(lightPalette.fog, (scene.fog as THREE.FogExp2).color);
+    mix(lightPalette.deep, waterMat.uniforms.uDeep.value as THREE.Color);
+    mix(lightPalette.fog, waterMat.uniforms.uFog.value as THREE.Color);
+    mix(lightPalette.sun, sun.color);
+    mix(lightPalette.hemiSky, hemi.color);
+    mix(lightPalette.hemiGround, hemi.groundColor);
+    mix(lightPalette.ground, groundMat.color);
+    mix(lightPalette.scrub, scrubMat.color);
+    mix(lightPalette.materialTint, boxMat.color);
+    mix(lightPalette.materialTint, staticMat.color);
+    mix(lightPalette.materialTint, craneMat.color);
+    shared.uNight.value = k;
+    lightDir.copy(SUN).lerp(MOON_DIR, k).normalize();
+    shared.uSunDir.value.copy(lightDir);
+    sun.position.copy(sunTarget.position).addScaledVector(lightDir, 1600);
+    sun.intensity = THREE.MathUtils.lerp(3.0, 0.85, k);
+    hemi.intensity = THREE.MathUtils.lerp(1.05, 0.80, k);
+    flood.intensity = 1.15 * k;
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(1.05, 0.98, k);
+    (scene.fog as THREE.FogExp2).density = THREE.MathUtils.lerp(FOG, 0.00068, k);
+    waterMat.uniforms.uFogDensity.value = (scene.fog as THREE.FogExp2).density;
+    roadMat.emissive.set('#8fa8cc');
+    roadMat.emissiveIntensity = 0.45 * k;
+    (lamps.points.material as THREE.ShaderMaterial).uniforms.uIntensity.value = THREE.MathUtils.lerp(1, 2.8, k);
+    (moving.points.material as THREE.ShaderMaterial).uniforms.uIntensity.value = THREE.MathUtils.lerp(1, 1.6, k);
+    contrailMat.opacity = THREE.MathUtils.lerp(0.28, 0.12, k);
+  }
+
   /* frame */
   const T0 = 28;
-  function update(t: number) {
+  function update(t: number, dt = 0) {
     shared.uTime.value = t;
+    night += (nightTarget - night) * Math.min(1, dt * 2.4);
+    if (Math.abs(nightTarget - night) < 0.001) night = nightTarget;
+    applyLighting(night);
 
     // camera: slow drift + pointer parallax
     pointerS.lerp(pointer, 0.03);
@@ -833,6 +1005,23 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
     tmp.set(ox, WATER_Y + 64, -900);
     project(tmp, anchors.vessel);
     if (anchors.vessel.x < w * 0.5 || anchors.vessel.x > w * 0.95) anchors.vessel.visible = false;
+
+    // airliner crossing high above the terminal (one draw call + three navigation lights)
+    const planeX = -2400 + ((t * 125 + 3400) % 4800);
+    const planeY = 245 + Math.sin(t * 0.18) * 10;
+    const planeZ = -1250 + Math.sin(t * 0.05) * 80;
+    airplane.position.set(planeX, planeY, planeZ);
+    airplane.rotation.z = 0.025 + Math.sin(t * 0.16) * 0.012;
+    airplane.rotation.x = Math.sin(t * 0.21) * 0.035;
+    moving.set(planeRed, planeX - 10, planeY, planeZ + 18);
+    moving.set(planeGreen, planeX - 10, planeY, planeZ - 18);
+    blink.set(planeStrobe, planeX - 22, planeY + 8, planeZ);
+    const cp = contrailGeo.attributes.position as THREE.BufferAttribute;
+    cp.setXYZ(0, planeX - 10, planeY + 1, planeZ + 18);
+    cp.setXYZ(1, planeX - 220, planeY + 7, planeZ + 18);
+    cp.setXYZ(2, planeX - 10, planeY + 1, planeZ - 18);
+    cp.setXYZ(3, planeX - 220, planeY + 7, planeZ - 18);
+    cp.needsUpdate = true;
 
     // cranes + their tractors
     cranes.forEach((c, i) => {
@@ -907,24 +1096,39 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
     moving.flush(); blink.flush();
   }
 
+  /* Compile all scene shaders up front. This runs while the canvas is still hidden,
+     so the first visible render does not pay a shader-compile hitch. */
+  renderer.compile(scene, camera);
+
   /* loop */
-  let raf = 0, paused = false, running = false, last = performance.now(), t = T0, ready = false;
-  const frameTimes: number[] = [];
+  let raf = 0, paused = Boolean(opts.deferStart), running = false, last = performance.now(), t = T0, ready = false;
+  const warmup: number[] = [];
+  let warmStart = 0;
   function frame(now: number) {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     t += dt;
-    update(t);
+    update(t, dt);
     renderer.render(scene, camera);
     opts.onFrame?.(anchors);
-    if (!ready) { ready = true; opts.onReady?.(); }
-    if (frameTimes.length < 120) {
-      frameTimes.push(dt);
-      if (frameTimes.length === 120) {
-        const avg = frameTimes.slice(30).reduce((a, b) => a + b, 0) / 90;
-        if (avg > 0.03 && dpr > 1) { dpr = 1; renderer.setPixelRatio(1); resize(); }
-        if (avg > 0.045) { renderer.shadowMap.enabled = false; scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; }); }
+    if (!ready) {
+      // Settle quality while the canvas is still invisible (it fades in on onReady),
+      // so viewers never see a resolution or shadow "pop" mid-session.
+      if (!warmStart) warmStart = now;
+      warmup.push(dt);
+      const settled = warmup.length >= 12 || now - warmStart > 700;
+      if (settled && warmup.length >= 6) {
+        const avg = warmup.slice(2).reduce((a, b) => a + b, 0) / (warmup.length - 2);
+        const before = dpr;
+        if (avg > 0.045) dpr = 1; else if (avg > 0.03) dpr = Math.min(dpr, 1.25);
+        if (dpr !== before) { renderer.setPixelRatio(dpr); resize(); }
+        if (avg > 0.05) {
+          renderer.shadowMap.enabled = false;
+          sun.castShadow = false;
+          scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
+        }
       }
+      ready = true; opts.onReady?.();
     }
     raf = requestAnimationFrame(frame);
   }
@@ -936,13 +1140,27 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
     ro.disconnect();
     const still = new ResizeObserver(() => { resize(); update(T0); renderer.render(scene, camera); opts.onFrame?.(anchors); });
     still.observe(host);
-    return { setPaused() {}, dispose() { still.disconnect(); window.removeEventListener('pointermove', onPointer); cleanup(); } };
+    return { setPaused() {}, setMode(m) { mode = m; nightTarget = night = m === 'night' ? 1 : 0; update(T0); renderer.render(scene, camera); }, dispose() { still.disconnect(); window.removeEventListener('pointermove', onPointer); cleanup(); } };
   }
 
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else stop(); });
   io.observe(host);
   const onVis = () => { if (document.hidden) stop(); else start(); };
   document.addEventListener('visibilitychange', onVis);
+
+  // Mobile GPUs drop WebGL contexts under memory pressure. Without these listeners the
+  // canvas goes permanently blank on phones — with them, three.js re-uploads and we resume.
+  const dom = renderer.domElement;
+  const onCtxLost = (e: Event) => { e.preventDefault(); stop(); };
+  const onCtxRestored = () => {
+    scene.traverse(o => {
+      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      (Array.isArray(m) ? m : m ? [m] : []).forEach(mm => { if (mm) mm.needsUpdate = true; });
+    });
+    start();
+  };
+  dom.addEventListener('webglcontextlost', onCtxLost);
+  dom.addEventListener('webglcontextrestored', onCtxRestored);
 
   function cleanup() {
     scene.traverse(o => {
@@ -954,12 +1172,20 @@ export function mountPortScene(host: HTMLElement, opts: PortSceneOptions = {}): 
         mm.dispose();
       });
     });
+    dom.removeEventListener('webglcontextlost', onCtxLost);
+    dom.removeEventListener('webglcontextrestored', onCtxRestored);
     renderer.dispose();
     renderer.domElement.remove();
   }
 
   return {
     setPaused(p) { paused = p; if (p) stop(); else start(); },
+    setMode(m) {
+      mode = m;
+      nightTarget = m === 'night' ? 1 : 0;
+      // If motion is paused there is no frame loop to animate the transition, so apply it now.
+      if (paused) { night = nightTarget; applyLighting(night); update(t, 0); renderer.render(scene, camera); }
+    },
     dispose() { stop(); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pointermove', onPointer); cleanup(); },
   };
 }

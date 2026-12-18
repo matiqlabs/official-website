@@ -1,5 +1,6 @@
 'use client';
 
+import { MoonStar, Sunset } from 'lucide-react';
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -23,6 +24,7 @@ export function HomeNav() {
       </button>
       <nav id="mx-links" aria-label="Main navigation">
         <Link href="/quotematiq" onClick={() => setOpen(false)}>QuoteMatiq</Link>
+        <Link href="/blog" onClick={() => setOpen(false)}>Blog</Link>
         <Link href="/about" onClick={() => setOpen(false)}>Company</Link>
         <Link href="/contact" onClick={() => setOpen(false)}>Contact</Link>
         <Link href="/demo" className="mx-btn sm" onClick={() => setOpen(false)}>Request a demo</Link>
@@ -61,14 +63,15 @@ export function SmoothScroll() {
 
 export function Hero() {
   const { scrollY } = useScroll();
+  const { sceneMode, setSceneMode } = useHomeMotion();
   const copyY = useTransform(scrollY, [0, 700], [0, -90]);
   const sceneY = useTransform(scrollY, [0, 900], [0, 160]);
+
   return (
-    <section className="hr" aria-labelledby="hr-title">
+    <section className="hr" data-scene={sceneMode} aria-labelledby="hr-title">
       <motion.div className="hr-scene-wrap" style={{ y: sceneY }}>
         <PortBackground />
       </motion.div>
-      <div className="hr-grade" />
       <motion.div className="hr-inner mx-wrap" style={{ y: copyY }}>
         <h1 id="hr-title" className="hr-title">
           <span className="hr-line"><span className="l1">The intelligence layer</span></span>{' '}
@@ -84,6 +87,14 @@ export function Hero() {
           </div>
         </div>
       </motion.div>
+      <div className="hr-mode" role="group" aria-label="Background lighting">
+        <button type="button" aria-label="Evening mode" title="Evening" aria-pressed={sceneMode === 'evening'} onClick={() => setSceneMode('evening')}>
+          <Sunset size={16} aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Night mode" title="Night" aria-pressed={sceneMode === 'night'} onClick={() => setSceneMode('night')}>
+          <MoonStar size={16} aria-hidden="true" />
+        </button>
+      </div>
     </section>
   );
 }

@@ -8,6 +8,12 @@ import { MatiqMark } from '@/components/Logo';
 import { useJourneyMotion } from './HomeJourney';
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
+const reveal = (delay = 0) => ({
+  initial: { opacity: 0, y: 36 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.3 },
+  transition: { duration: 0.85, ease, delay },
+});
 
 function Tag({ title, meta, status, style }: { title: string; meta: string; status?: string; style: React.CSSProperties }) {
   return (
@@ -35,7 +41,6 @@ export function Manifesto() {
   let k = 0;
   return (
     <section className="cx cx-man" aria-label="Why Matiq Labs exists">
-      <div className="cx-man-fade" aria-hidden="true" />
       <div className="mx-wrap">
         <span className="cx-eyebrow is-plain">Why we exist</span>
         <p className="cx-man-text" ref={ref}>
@@ -249,17 +254,17 @@ export function Closing({ paused, onToggleMotion }: { paused: boolean; onToggleM
     <section className="cx-cl" id="contact" aria-labelledby="cx-cl-title">
       <div className="cx-glow is-low" aria-hidden="true" />
       <div className="mx-wrap cx-cl-inner">
-        <p className="cx-cl-kicker">Book a walkthrough</p>
-        <h2 id="cx-cl-title" className="cx-huge">Bring us a <br />freight enquiry<em>.</em></h2>
-        <p className="cx-cl-lead">
+        <motion.p className="cx-cl-kicker" {...reveal(0)}>Book a walkthrough</motion.p>
+        <motion.h2 id="cx-cl-title" className="cx-huge" {...reveal(0.08)}>Bring us a <br />freight enquiry<em>.</em></motion.h2>
+        <motion.p className="cx-cl-lead" {...reveal(0.16)}>
           Pick one that took a few emails to untangle. We’ll walk through how QuoteMatiq reads the request, surfaces what’s missing and compares supplier offers before your team makes the final call.
-        </p>
-        <div className="cx-cl-actions">
+        </motion.p>
+        <motion.div className="cx-cl-actions" {...reveal(0.24)}>
           <Link href="/demo" className="cx-demo-cta">
             <span>Request a demo</span>
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
-        </div>
+        </motion.div>
       </div>
       <footer className="mx-wrap cx-foot">
         <div className="cx-foot-left">

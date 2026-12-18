@@ -1,6 +1,6 @@
 'use client';
 
-import { useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
+import { animate, useInView } from 'framer-motion';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useJourneyMotion } from '../../HomeJourney';
 import './styles.css';
@@ -84,7 +84,7 @@ function Scene({ p, compact }: { p: number; compact: boolean }) {
 
   const [l0x, l0y] = P(0.3, LANE_Y), [l1x, l1y] = P(w - 0.3, LANE_Y);
   // body centre is constant (x≈621) through the whole rotation, so fixed frames stay centred
-  const viewBox = compact ? '171 26 900 622' : `0 0 ${VW} ${VH}`;
+  const viewBox = compact ? '140 26 940 622' : `0 0 ${VW} ${VH}`;
   const lift = (1 - modK) * -130;
 
   const fore = [
@@ -197,13 +197,10 @@ function Scene({ p, compact }: { p: number; compact: boolean }) {
 export function CompanyPositioning() {
   const paused = useJourneyMotion();
   const sceneRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: sceneRef, offset: ['start start', 'end end'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 110, damping: 26, restDelta: 0.0005 });
+  const inView = useInView(sceneRef, { amount: 0.35 });
   const [p, setP] = useState(0);
-  useMotionValueEvent(progress, 'change', v => setP(Math.round(v * 600) / 600));
   const [compact, setCompact] = useState(false);
-  // Mobile: shorter pinned section, and skip the idle lead-in/tail so motion starts as soon as it pins.
-  const pp = paused ? 1 : compact ? Math.min(1, 0.12 + p * 0.86) : p;
+  // Mobile keeps the same 2s run; only the story mapping is compressed.
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 960px)');
     const on = () => setCompact(mq.matches);
@@ -212,9 +209,24 @@ export function CompanyPositioning() {
     return () => mq.removeEventListener('change', on);
   }, []);
 
+  // The scene plays by itself every time the section scrolls into view, instead of
+  // pinning the page for several screens and scrubbing with the scrollbar.
+  // When motion is paused the effect simply doesn't run; the rendered scene maps
+  // `paused` straight to the finished state.
+  useEffect(() => {
+    if (paused || !inView) return;
+    const controls = animate(0, 1, {
+      duration: 2,
+      ease: 'linear',
+      onUpdate: v => setP(Math.round(v * 600) / 600),
+    });
+    return () => controls.stop();
+  }, [inView, paused, compact]);
+  const pp = paused ? 1 : compact ? Math.min(1, 0.12 + p * 0.86) : p;
+
   return (
     <section className="sec-positioning" id="suite" aria-labelledby="sec-suite-title">
-      <div className="vx-scroll" ref={sceneRef}>
+      <div className="vx-scroll">
         <div className="vx-pin">
           <div className="vx-glow" aria-hidden="true" />
           <div className="mx-wrap vx-head">
@@ -224,7 +236,7 @@ export function CompanyPositioning() {
               <p className="cx-sr">Your tools hold the data but nothing connects it. FreightMatiq is the intelligence layer you are missing: it sits on the tools you already use, runs each shipment from quote to cash, and learns from every job.</p>
             </div>
           </div>
-          <div className="vx-scene">
+          <div className="vx-scene" ref={sceneRef}>
             <Scene p={pp} compact={compact} />
           </div>
         </div>

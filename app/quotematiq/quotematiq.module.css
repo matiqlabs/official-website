@@ -111,4 +111,5 @@
 }
 @media(max-width:420px){.wrap,.intelligence::before,.closing::before{width:calc(100% - 36px)}.hero{padding-top:114px}.productIdentity{gap:8px}.productIdentity img{width:210px}.productIdentity .eyebrow{flex-basis:100%;padding-left:0;border-left:0}.wallpaper{padding:13px}.deskVisual{padding:12px}}
 @media(prefers-reduced-motion:reduce){.page *{transition:none!important;scroll-behavior:auto!important}.primaryButton:hover{transform:none}}
+.videoFrame{border:1px solid var(--qm-line);border-radius:14px;overflow:hidden;background:var(--qm-bg)}
 .productVideo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--ink);border:1px solid var(--qm-line);border-radius:14px}

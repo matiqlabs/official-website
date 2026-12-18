@@ -8,6 +8,7 @@ import jobDetailScreenshot from './assets/matiq-ss-2.png';
 import quoteMatiqLogo from './assets/quotematiq-on-dark.png';
 import { CapabilityCards } from './capability-cards';
 import { IntelligenceBento } from './intelligence-bento';
+import { VideoPlayer } from './VideoPlayer';
 import s from './quotematiq.module.css';
 import { pageMetadata } from '@/lib/marketing';
 
@@ -41,10 +42,7 @@ export default function QuoteMatiqPage() {
 
     <section className={`${s.watch} ${s.wrap}`} id="watch" aria-labelledby="watch-title">
       <div className={s.watchIntro}><span className={s.eyebrow}>{copy.video.eyebrow}</span><h2 id="watch-title">{copy.video.title}</h2><p>{copy.video.description}</p></div>
-      <video className={s.productVideo} controls preload="metadata" playsInline poster={jobOverviewStill.src} aria-label={copy.video.playLabel}>
-        <source src="/quotematiq/quotematiq-demo.mp4" type="video/mp4"/>
-        {copy.video.fallback}
-      </video>
+      <VideoPlayer src="/quotematiq/quotematiq-demo.mp4" poster={jobOverviewStill.src} label={copy.video.playLabel} className={s.videoFrame}/>
     </section>
 
     <section className={`${s.desk} ${s.wrap}`} aria-labelledby="desk-title">

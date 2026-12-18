@@ -5,7 +5,7 @@ import { MatiqLogo } from '@/components/Logo';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-const links = [['QuoteMatiq', '/quotematiq'], ['Company', '/about'], ['Contact', '/contact']];
+const links = [['QuoteMatiq', '/quotematiq'], ['Blog', '/blog'], ['Company', '/about'], ['Contact', '/contact']];
 
 export function Nav() {
   const pathname = usePathname();
@@ -44,7 +44,9 @@ export function Nav() {
           ))}
           <Link href="/demo" className="button nav-mobile-cta" onClick={() => setOpen(false)}>Request a demo</Link>
         </nav>
-        <Link href="/demo" className="button nav-desktop-cta" onClick={() => setOpen(false)}>Request a demo</Link>
+        <div className="nav-actions">
+          <Link href="/demo" className="button nav-desktop-cta" onClick={() => setOpen(false)}>Request a demo</Link>
+        </div>
       </div>
     </header>
   );

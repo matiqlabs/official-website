@@ -75,6 +75,11 @@ body:has(.mx) > .site-footer { display: none; }
   font-family: var(--mx-display), sans-serif;
 }
 .mx-nav.is-solid { background: rgba(12, 12, 13, .72); border-color: rgba(255, 255, 255, .08); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+/* Ink shade from the top edge behind the transparent nav so its links stay readable over the hero. */
+.mx-nav::before { content: ''; position: absolute; left: -16px; right: -16px; top: -16px; height: 128px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 9, 13, .92) 0%, rgba(7, 9, 13, .68) 40%, rgba(7, 9, 13, .26) 72%, rgba(7, 9, 13, 0) 100%);
+  transition: opacity .4s; }
+.mx-nav.is-solid::before { opacity: 0; }
 .mx-nav nav { display: flex; align-items: center; gap: 30px; font-size: 14.5px; font-stretch: 105%; }
 .mx-nav nav a:not(.mx-btn) { color: rgba(243, 239, 231, .78); transition: color .2s; }
 .mx-nav nav a:not(.mx-btn):hover { color: #fff; }
@@ -89,27 +94,26 @@ body:has(.mx) > .site-footer { display: none; }
 /* ---------- Hero ---------- */
 .hr { position: relative; height: 100svh; min-height: 680px; overflow: hidden; background: #0c0c0d; isolation: isolate; font-family: var(--mx-display), sans-serif; }
 .hr-scene-wrap { position: absolute; inset: 0; }
-.hr-scene { position: absolute; inset: 0; background:
-  linear-gradient(180deg, #1c2638 0%, #4f5d74 30%, #d79d7c 47%, #a3816f 52%, #1d2024 64%, #121315 100%); }
-.hr-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.hr-scene { position: absolute; inset: 0; background: #07090d; }
+.hr-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.15s ease .15s; }
 .hr-scene.is-ready .hr-canvas { opacity: 1; }
-.hr-grade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background:
-  linear-gradient(180deg, rgba(8, 8, 9, .55) 0%, rgba(8, 8, 9, 0) 18%),
-  linear-gradient(0deg, rgba(10, 10, 11, .9) 0%, rgba(10, 10, 11, 0) 16%),
-  linear-gradient(90deg, rgba(10, 10, 11, .82) 0%, rgba(10, 10, 11, .62) 30%, rgba(10, 10, 11, 0) 58%); }
 
 .hr-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 104px; }
 .hr-eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 22px !important; font-family: var(--mx-plex), monospace !important; font-size: 12px !important; letter-spacing: .16em; text-transform: uppercase; color: rgba(243, 239, 231, .72) !important; }
 .hr-eyebrow i { width: 26px; height: 1px; background: var(--signal); }
 .mx .hr-title { margin: 0; font-family: var(--mx-display), sans-serif; font-weight: 560; font-size: clamp(2.8rem, 5.3vw, 5.9rem); line-height: .9; letter-spacing: -.045em; color: var(--bone); text-wrap: nowrap; }
 .hr-line { display: block; overflow: hidden; padding: .02em .06em .06em 0; margin-bottom: -.06em; }
-.hr-line > span { display: inline-block; font-stretch: 106%; animation: hr-rise 1.5s cubic-bezier(.16, .84, .24, 1) both; }
-.hr-line .l2 { animation-delay: .14s; }
+.hr-line > span { display: inline-block; font-stretch: 106%; will-change: transform; animation: hr-rise 1.15s cubic-bezier(.16, .84, .24, 1) both; }
+/* Hold the whole hero text entrance until the fonts are actually loaded, so nothing
+   slides/fades in with a fallback face and swaps mid-animation ("step by step" pops).
+   The 1.2s inline-script cap on `.fonts-ready` guarantees the choreography always plays. */
+html.js:not(.fonts-ready) .hr-line > span,
+html.js:not(.fonts-ready) .hr-in { animation-play-state: paused; }
 .hr-line em { font-style: normal; color: var(--signal); }
 @keyframes hr-rise {
-  0% { transform: translateY(104%); font-stretch: 72%; }
-  55% { transform: translateY(0); }
-  100% { transform: translateY(0); font-stretch: 106%; }
+  0% { transform: translate3d(0, 104%, 0); }
+  55% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 .hr-foot { display: grid; gap: 30px; max-width: 34rem; margin-top: 34px; padding-top: 24px; border-top: 1px solid rgba(243, 239, 231, .18); }
 .hr-foot p { margin: 0 !important; font-family: var(--mx-display), sans-serif; font-stretch: 100%; font-size: 1.08rem !important; line-height: 1.55 !important; color: rgba(243, 239, 231, .74) !important; }
@@ -129,19 +133,28 @@ body:has(.mx) > .site-footer { display: none; }
 .hr-rail-mid { display: inline-flex; align-items: center; gap: 10px; }
 .hr-rail-mid i { width: 4px; height: 4px; background: var(--signal); border-radius: 50%; }
 
+/* Evening / Night scene switch: slim icon rail flush to the viewport edge. */
+.hr-mode { position: absolute; right: 16px; top: 50%; bottom: auto; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 5px; border: 1px solid rgba(243, 239, 231, .14); border-radius: 16px; background: rgba(12, 12, 13, .82); box-shadow: 0 8px 30px rgba(0, 0, 0, .22); transform: translateY(-50%); }
+.hr-mode button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 11px; background: transparent; color: rgba(243, 239, 231, .55); cursor: pointer; transition: color .25s, background .25s, transform .25s; }
+.hr-mode button:hover { color: var(--bone); background: rgba(243, 239, 231, .07); }
+.hr-mode button[aria-pressed='true'] { background: var(--signal); color: #160b06; box-shadow: 0 4px 14px rgba(255, 90, 31, .25); }
+.hr-mode button:active { transform: scale(.94); }
+.hr-mode button:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+
 /* tracked shipment tags */
 .hr-tags { position: absolute; inset: 0; pointer-events: none; }
 .hr-tag { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .6s ease; opacity: 0; }
 .hr-tag[data-on='1'] { opacity: 1; }
+/* when the tracked object drifts near the right edge, hang the card to its left
+   instead of clipping it off-screen */
+.hr-tag[data-flip='1'] .hr-tag-card { left: auto; right: 0; }
 .hr-tag-reticle { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 1px solid rgba(243, 239, 231, .9);
   clip-path: polygon(0 0, 35% 0, 35% 2px, 2px 2px, 2px 35%, 0 35%, 0 65%, 2px 65%, 2px calc(100% - 2px), 35% calc(100% - 2px), 35% 100%, 65% 100%, 65% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 65%, 100% 65%, 100% 35%, calc(100% - 2px) 35%, calc(100% - 2px) 2px, 65% 2px, 65% 0, 100% 0, 100% 100%, 0 100%); }
 .hr-tag-reticle::after { content: ''; position: absolute; left: 7px; top: 7px; width: 2px; height: 2px; background: var(--signal); box-shadow: 0 0 6px var(--signal); }
 .hr-tag-stem { position: absolute; left: 0; bottom: 10px; width: 1px; height: 54px; background: linear-gradient(0deg, rgba(243, 239, 231, .8), rgba(243, 239, 231, .15)); }
-.hr-tag-card { position: absolute; left: 0; bottom: 64px; display: grid; gap: 3px; padding: 9px 12px 10px; min-width: 176px; border-left: 2px solid var(--signal); background: rgba(14, 14, 15, .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.hr-tag-card { position: absolute; left: 0; bottom: 64px; display: grid; gap: 3px; padding: 9px 12px 10px; min-width: 150px; border-left: 2px solid var(--signal); background: rgba(14, 14, 15, .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
 .hr-tag-card b { font-weight: 560; font-size: 15px; font-stretch: 110%; letter-spacing: -.01em; color: var(--bone); }
-.hr-tag-mode, .hr-tag-status { font-family: var(--mx-plex), monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 239, 231, .55); }
-.hr-tag-status { display: inline-flex; align-items: center; gap: 6px; color: #9fe0b9; }
-.hr-tag-status i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: mx-live 2s infinite; }
+.hr-tag-mode { font-family: var(--mx-plex), monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 239, 231, .55); }
 
 /* Flat road + truck used by the closing section */
 .hs-roadline { stroke: rgba(255, 255, 255, .22); stroke-width: 2; stroke-dasharray: 26 30; }
@@ -348,6 +361,7 @@ body:has(.mx) > .site-footer { display: none; }
 }
 @media (max-width: 760px) {
   .mx-nav { inset: 10px 10px auto; padding-left: 16px; }
+  .mx-nav::before { left: -12px; right: -12px; top: -12px; }
   .mx-nav .mx-brand-word { font-size: 19px; }
   .mx-menu { display: inline-block; }
   .mx-nav nav { position: fixed; inset: 78px 10px auto; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 10px; border-radius: 16px; background: rgba(12, 12, 13, .96); border: 1px solid var(--line); }
@@ -356,20 +370,22 @@ body:has(.mx) > .site-footer { display: none; }
   .mx-nav nav .mx-btn { margin-top: 10px; }
   .hr { min-height: 640px; }
   .hr-inner { padding-bottom: 74px; }
-  .mx .hr-title { font-size: 9.6vw; line-height: .95; text-wrap: balance; }
+  .mx .hr-title { font-size: 8.9vw; line-height: .95; text-wrap: balance; }
   .hr-eyebrow { font-size: 10.5px !important; gap: 8px; }
   .hr-eyebrow span:first-child, .hr-eyebrow i { display: none; }
   .hr-foot { grid-template-columns: 1fr; margin-top: 24px; padding-top: 20px; gap: 22px; }
   .hr-foot p { font-size: .98rem !important; }
-  .hr-actions { gap: 18px; }
+  .hr-actions { gap: 18px; flex-wrap: wrap; }
   .hr-btn, .hr-ghost { white-space: nowrap; }
   .hr-btn { height: 50px; padding: 0 18px 0 20px; }
   .hr-rail { bottom: 20px; font-size: 9.5px; }
   .hr-rail span:last-child { display: none; }
+  .hr-mode { right: 8px; top: 33%; bottom: auto; padding: 4px; border-radius: 14px; transform: translateY(-50%); }
+  .hr-mode button { width: 34px; height: 34px; border-radius: 10px; }
+  .hr-mode button svg { width: 15px; height: 15px; }
   .hr-tag-card { min-width: 0; padding: 7px 10px; }
   .hr-tag-card b { font-size: 13px; }
   .hr-tag.t-vessel { display: none; }
-  .hr-grade { background: linear-gradient(180deg, rgba(8, 8, 9, .5) 0%, rgba(8, 8, 9, 0) 16%), linear-gradient(0deg, rgba(10, 10, 11, .94) 0%, rgba(10, 10, 11, .8) 38%, rgba(10, 10, 11, .2) 62%, rgba(10, 10, 11, 0) 75%); }
   .sg-head { left: 20px; right: 20px; width: auto; top: 86px; }
   .sg-phase { top: 34px; }
   .sg-phase h2 { font-size: 2.1rem; margin-bottom: 10px; }
